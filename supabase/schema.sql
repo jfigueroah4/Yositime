@@ -93,21 +93,21 @@ select * from (values
 where not exists (select 1 from public.planes limit 1);
 
 -- =====================================================================
--- Invitaciones sugeridas por mes (opcional, empezando con Enero)
+-- Invitaciones sugeridas por mes (sin fecha exacta: ella elige el día)
 -- =====================================================================
 insert into public.invitaciones (creada_por, titulo, mensaje, fecha, estado)
 select * from (values
-  ('yo', 'Nuestro intercambio de regalos 🎁', 'Para empezar el año consintiéndonos bonito jeje.', '2027-01-15'::date, 'pendiente'),
-  ('yo', 'Cita de San Valentín rosada 💌', 'Comidita rica, postres y musiquita bonita.', '2027-02-14'::date, 'pendiente'),
-  ('yo', 'Picnic primaveral al atardecer 🧺', 'Manta blanca, fresas y muchas fotos juntos.', '2027-03-20'::date, 'pendiente'),
-  ('yo', 'Tarde de helado y paseo 🍦', 'Por nuestro sabor favorito y caminar sin prisa.', '2027-04-18'::date, 'pendiente'),
-  ('yo', 'Pintar juntos con música 🎨', 'Lienzos chiquitos, acuarelas y dibujar algo para el otro.', '2027-05-16'::date, 'pendiente'),
-  ('yo', 'Noche de pelis y palomitas 🎬', 'Pijamas, cobija suavecita y maratón.', '2027-06-19'::date, 'pendiente'),
-  ('yo', 'Tarde de café y postres ☕', 'Buscar una cafetería bonita y compartir pastelito.', '2027-07-17'::date, 'pendiente'),
-  ('yo', 'Cena casera especial 🍝', 'Cocinar juntos pasta o pizza en forma de corazón.', '2027-08-21'::date, 'pendiente'),
-  ('yo', 'Sesión de fotos de recuerdos 📸', 'Un día bonito para llenar la galería.', '2027-09-18'::date, 'pendiente'),
-  ('yo', 'Noche de pelis de otoño 🧸', 'Manta, chocolate caliente y abrazos.', '2027-10-23'::date, 'pendiente'),
-  ('yo', 'Paseo viendo lucecitas 🌙', 'Salir a platicar de todo lo vivido este año.', '2027-11-20'::date, 'pendiente'),
-  ('yo', 'Noche navideña juntos 🎀', 'Chocolatito, detallitos y cerrar el año felices.', '2027-12-19'::date, 'pendiente')
+  ('yo', 'Nuestro intercambio de regalos 🎁', 'Sugerencia para Enero: para empezar el año consintiéndonos bonito jeje.', null::date, 'pendiente'),
+  ('yo', 'Cita de San Valentín rosada 💌', 'Sugerencia para Febrero: comidita rica, postres y musiquita bonita.', null::date, 'pendiente'),
+  ('yo', 'Picnic primaveral al atardecer 🧺', 'Sugerencia para Marzo: manta blanca, fresas y muchas fotos juntos.', null::date, 'pendiente'),
+  ('yo', 'Tarde de helado y paseo 🍦', 'Sugerencia para Abril: por nuestro sabor favorito y caminar sin prisa.', null::date, 'pendiente'),
+  ('yo', 'Pintar juntos con música 🎨', 'Sugerencia para Mayo: lienzos chiquitos, acuarelas y dibujar algo para el otro.', null::date, 'pendiente'),
+  ('yo', 'Noche de pelis y palomitas 🎬', 'Sugerencia para Junio: pijamas, cobija suavecita y maratón.', null::date, 'pendiente'),
+  ('yo', 'Tarde de café y postres ☕', 'Sugerencia para Julio: buscar una cafetería bonita y compartir pastelito.', null::date, 'pendiente'),
+  ('yo', 'Cena casera especial 🍝', 'Sugerencia para Agosto: cocinar juntos pasta o pizza en forma de corazón.', null::date, 'pendiente'),
+  ('yo', 'Sesión de fotos de recuerdos 📸', 'Sugerencia para Septiembre: un día bonito para llenar la galería.', null::date, 'pendiente'),
+  ('yo', 'Noche de pelis de otoño 🧸', 'Sugerencia para Octubre: manta, chocolate caliente y abrazos.', null::date, 'pendiente'),
+  ('yo', 'Paseo viendo lucecitas 🌙', 'Sugerencia para Noviembre: salir a platicar de todo lo vivido este año.', null::date, 'pendiente'),
+  ('yo', 'Noche navideña juntos 🎀', 'Sugerencia para Diciembre: chocolatito, detallitos y cerrar el año felices.', null::date, 'pendiente')
 ) as seed(creada_por, titulo, mensaje, fecha, estado)
 where not exists (select 1 from public.invitaciones limit 1);
