@@ -70,18 +70,14 @@ export function InicioClient({ initialYear }: { initialYear: number }) {
               juntos y recuerdos bonitos.
             </p>
 
-            {/* Imagen grande SIN fondo (mix-blend-multiply como PNG flotante) */}
-            <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-              className="my-5 flex items-center justify-center sm:my-7"
-            >
+            {/* Imagen GIF grande SIN fondo (sin transform en el padre para que anime fluido) */}
+            <div className="my-5 flex items-center justify-center sm:my-7">
               <img
-                src={GIFS.loading}
+                src={`${GIFS.loading}?view=welcome`}
                 alt="Marie"
                 className="h-56 w-auto max-w-[82vw] object-contain mix-blend-multiply sm:h-72"
               />
-            </motion.div>
+            </div>
 
             <button
               type="button"
