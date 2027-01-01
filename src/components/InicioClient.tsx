@@ -66,8 +66,8 @@ export function InicioClient({ initialYear }: { initialYear: number }) {
             </h1>
 
             <p className="mt-3 max-w-md text-sm text-marie-muted sm:text-base">
-              Hice este rinconcito solo para nosotros, lleno de sobres sorpresa, planes
-              juntos y recuerdos bonitos.
+              Te hice este rinconcito solo para nosotros, lleno de sobres sorpresa, planes
+              lindos y recuerdos bonitos jeje.
             </p>
 
             {/* Imagen GIF grande SIN fondo (sin transform en el padre para que anime fluido) */}
@@ -84,7 +84,7 @@ export function InicioClient({ initialYear }: { initialYear: number }) {
               onClick={() => setShowCalendar(true)}
               className="btn-primary !px-7 !py-3.5 !text-sm sm:!text-base"
             >
-              <span>Ver nuestra bitácora</span>
+              <span>A ver qué hay aquí</span>
               <ArrowDown className="h-4 w-4" />
             </button>
           </motion.section>

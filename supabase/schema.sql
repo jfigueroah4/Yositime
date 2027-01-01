@@ -91,3 +91,23 @@ select * from (values
   ('Cena casera especial', 'Cocinar juntos pasta o pizza en forma de corazón.', '🍝', true)
 ) as seed(titulo, descripcion, emoji, activo)
 where not exists (select 1 from public.planes limit 1);
+
+-- =====================================================================
+-- Invitaciones sugeridas por mes (opcional, empezando con Enero)
+-- =====================================================================
+insert into public.invitaciones (creada_por, titulo, mensaje, fecha, estado)
+select * from (values
+  ('yo', 'Nuestro intercambio de regalos 🎁', 'Para empezar el año consintiéndonos bonito jeje.', '2027-01-15'::date, 'pendiente'),
+  ('yo', 'Cita de San Valentín rosada 💌', 'Comidita rica, postres y musiquita bonita.', '2027-02-14'::date, 'pendiente'),
+  ('yo', 'Picnic primaveral al atardecer 🧺', 'Manta blanca, fresas y muchas fotos juntos.', '2027-03-20'::date, 'pendiente'),
+  ('yo', 'Tarde de helado y paseo 🍦', 'Por nuestro sabor favorito y caminar sin prisa.', '2027-04-18'::date, 'pendiente'),
+  ('yo', 'Pintar juntos con música 🎨', 'Lienzos chiquitos, acuarelas y dibujar algo para el otro.', '2027-05-16'::date, 'pendiente'),
+  ('yo', 'Noche de pelis y palomitas 🎬', 'Pijamas, cobija suavecita y maratón.', '2027-06-19'::date, 'pendiente'),
+  ('yo', 'Tarde de café y postres ☕', 'Buscar una cafetería bonita y compartir pastelito.', '2027-07-17'::date, 'pendiente'),
+  ('yo', 'Cena casera especial 🍝', 'Cocinar juntos pasta o pizza en forma de corazón.', '2027-08-21'::date, 'pendiente'),
+  ('yo', 'Sesión de fotos de recuerdos 📸', 'Un día bonito para llenar la galería.', '2027-09-18'::date, 'pendiente'),
+  ('yo', 'Noche de pelis de otoño 🧸', 'Manta, chocolate caliente y abrazos.', '2027-10-23'::date, 'pendiente'),
+  ('yo', 'Paseo viendo lucecitas 🌙', 'Salir a platicar de todo lo vivido este año.', '2027-11-20'::date, 'pendiente'),
+  ('yo', 'Noche navideña juntos 🎀', 'Chocolatito, detallitos y cerrar el año felices.', '2027-12-19'::date, 'pendiente')
+) as seed(creada_por, titulo, mensaje, fecha, estado)
+where not exists (select 1 from public.invitaciones limit 1);

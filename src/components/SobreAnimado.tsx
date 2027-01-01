@@ -10,7 +10,7 @@ import { getDayOfWeekLabel, getDaysInMonth, getMonthName, toISODate } from '@/li
 import type { Invitacion, Plan } from '@/lib/types'
 import { InvitarModal } from './InvitarModal'
 
-type Stage = 'closed' | 'opening' | 'cards' | 'confirm' | 'pickDay' | 'saved' | 'rejected'
+type Stage = 'closed' | 'opening' | 'cards' | 'confirm' | 'where' | 'pickDay' | 'saved' | 'rejected'
 
 interface SobreAnimadoProps {
   open: boolean
@@ -42,6 +42,9 @@ export function SobreAnimado({
   const [loadingPlans, setLoadingPlans] = useState(false)
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null)
   const [selectedDay, setSelectedDay] = useState<number | null>(null)
+  const [lugar, setLugar] = useState<'Your house 🏠' | 'Otro lado ✨' | null>(null)
+  const [otroLugar, setOtroLugar] = useState('')
+  const [showRejectText, setShowRejectText] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [customInviteOpen, setCustomInviteOpen] = useState(false)
@@ -76,6 +79,9 @@ export function SobreAnimado({
     setStage('closed')
     setSelectedPlan(null)
     setSelectedDay(null)
+    setLugar(null)
+    setOtroLugar('')
+    setShowRejectText(false)
     setError(null)
     setPlans([])
     setLoadingPlans(true)
@@ -116,7 +122,11 @@ export function SobreAnimado({
 
   const handleSayNo = async () => {
     if (!selectedPlan) return
+    setShowRejectText(false)
     setStage('rejected')
+    setTimeout(() => {
+      setShowRejectText(true)
+    }, 950)
     setSaving(true)
     try {
       await fetch('/api/invitaciones', {
@@ -126,7 +136,7 @@ export function SobreAnimado({
           creada_por: 'yo',
           plan_id: selectedPlan.id,
           titulo: selectedPlan.titulo,
-          mensaje: `Plan rechazado desde el sobre de ${monthName} ${year}`,
+          mensaje: `Dijo que no ush 🥺 (${monthName} ${year})`,
           fecha: null,
           estado: 'rechazada',
         }),
@@ -144,6 +154,17 @@ export function SobreAnimado({
     setError(null)
     try {
       const fecha = toISODate(year, month, selectedDay)
+      const lugarTexto =
+        lugar === 'Otro lado ✨' && otroLugar.trim()
+          ? otroLugar.trim()
+          : lugar || ''
+      const mensajeFinal = [
+        selectedPlan.descripcion?.trim(),
+        lugarTexto ? `Lugar: ${lugarTexto}` : '',
+      ]
+        .filter(Boolean)
+        .join(' · ')
+
       const res = await fetch('/api/invitaciones', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -151,7 +172,7 @@ export function SobreAnimado({
           creada_por: 'yo',
           plan_id: selectedPlan.id,
           titulo: selectedPlan.titulo,
-          mensaje: selectedPlan.descripcion || '',
+          mensaje: mensajeFinal,
           fecha,
           estado: 'aceptada',
         }),
@@ -241,7 +262,7 @@ export function SobreAnimado({
                       }}
                       className="mb-5 text-lg font-bold tracking-wide text-white drop-shadow"
                     >
-                      Tócame ✨
+                      Tócame yosi ✨
                     </motion.p>
                   )}
 
@@ -253,9 +274,9 @@ export function SobreAnimado({
                       className="mb-3 text-center text-lg font-bold tracking-wide text-white drop-shadow sm:mb-5 sm:text-2xl"
                     >
                       {loadingPlans
-                        ? 'Buscando sorpresas...'
+                        ? 'Buscando sorpresitas...'
                         : plans.length > 0
-                          ? 'Elige uno 🎀'
+                          ? 'Elige uno pues 🎀'
                           : 'Aún no hay planes activos'}
                     </motion.p>
                   )}
@@ -489,16 +510,16 @@ export function SobreAnimado({
                 )}
 
                 <p className="mt-5 text-sm font-semibold text-pink-600">
-                  ¿Aceptas este plan para {monthName}?
+                  ¿Y esto qué tal para {monthName}?
                 </p>
 
                 <div className="mt-4 flex gap-3">
                   <button type="button" onClick={handleSayNo} className="btn-secondary flex-1">
-                    No 😢
+                    No ush 😢
                   </button>
                   <button
                     type="button"
-                    onClick={() => setStage('pickDay')}
+                    onClick={() => setStage('where')}
                     className="btn-primary flex-1"
                   >
                     Sí 💕
@@ -511,6 +532,79 @@ export function SobreAnimado({
                   className="mt-3 text-xs font-medium text-marie-muted underline-offset-2 hover:text-pink-500 hover:underline"
                 >
                   Ver las otras opciones
+                </button>
+              </motion.div>
+            )}
+
+            {/* ==================== ¿EN DÓNDE? ==================== */}
+            {stage === 'where' && selectedPlan && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.92, y: 18 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                className="w-full max-w-sm rounded-3xl border border-pink-100 bg-white p-6 text-center shadow-2xl"
+              >
+                <span className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-pink-50 text-2xl">
+                  📍
+                </span>
+                <h3 className="text-lg font-bold text-marie-ink">¿En dónde pues?</h3>
+                <p className="mt-1 text-xs text-marie-muted">
+                  Para <span className="font-semibold text-marie-ink">{selectedPlan.titulo}</span>
+                </p>
+
+                <div className="mt-4 grid grid-cols-1 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLugar('Your house 🏠')
+                      setStage('pickDay')
+                    }}
+                    className={`rounded-2xl border px-4 py-3 text-sm font-bold transition-all active:scale-95 ${
+                      lugar === 'Your house 🏠'
+                        ? 'border-pink-400 bg-pink-50 text-pink-600'
+                        : 'border-pink-100 bg-pink-50/40 text-marie-ink hover:border-pink-300 hover:bg-pink-50'
+                    }`}
+                  >
+                    Your house 🏠
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setLugar('Otro lado ✨')}
+                    className={`rounded-2xl border px-4 py-3 text-sm font-bold transition-all active:scale-95 ${
+                      lugar === 'Otro lado ✨'
+                        ? 'border-pink-400 bg-pink-50 text-pink-600'
+                        : 'border-pink-100 bg-pink-50/40 text-marie-ink hover:border-pink-300 hover:bg-pink-50'
+                    }`}
+                  >
+                    Otro lado ✨
+                  </button>
+                </div>
+
+                {lugar === 'Otro lado ✨' && (
+                  <div className="mt-3 space-y-2.5 text-left">
+                    <input
+                      type="text"
+                      value={otroLugar}
+                      onChange={(e) => setOtroLugar(e.target.value)}
+                      placeholder="¿Dónde te gustaría? (opcional)"
+                      className="input-marie !text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setStage('pickDay')}
+                      className="btn-primary w-full"
+                    >
+                      Seguir para elegir el día 💕
+                    </button>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setStage('confirm')}
+                  className="mt-3 text-xs font-medium text-marie-muted hover:text-pink-500"
+                >
+                  ← Atrás
                 </button>
               </motion.div>
             )}
@@ -572,7 +666,7 @@ export function SobreAnimado({
                 <div className="mt-4 flex gap-2">
                   <button
                     type="button"
-                    onClick={() => setStage('confirm')}
+                    onClick={() => setStage('where')}
                     className="btn-secondary flex-1"
                     disabled={saving}
                   >
@@ -601,13 +695,21 @@ export function SobreAnimado({
                 <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-pink-50 text-pink-500">
                   <CalendarCheck className="h-8 w-8" />
                 </div>
-                <h3 className="text-lg font-bold text-marie-ink">¡Quedó agendado! 💕</h3>
+                <h3 className="text-lg font-bold text-marie-ink">¡Qué emoción, ya quedó! 💕</h3>
                 <p className="mt-1.5 text-sm text-marie-muted">
                   <span className="font-semibold text-marie-ink">
                     {selectedPlan.emoji} {selectedPlan.titulo}
                   </span>
                   <br />
-                  el {selectedDay} de {monthName.toLowerCase()} de {year}.
+                  el {selectedDay} de {monthName.toLowerCase()} de {year}
+                  {lugar ? (
+                    <>
+                      <br />
+                      <span className="text-xs font-semibold text-pink-500">
+                        📍 {lugar === 'Otro lado ✨' && otroLugar.trim() ? otroLugar.trim() : lugar}
+                      </span>
+                    </>
+                  ) : null}
                 </p>
 
                 <button
@@ -621,10 +723,10 @@ export function SobreAnimado({
               </motion.div>
             )}
 
-            {/* ==================== DIJO QUE NO ==================== */}
+            {/* ==================== DIJO QUE NO (primero GIF grande, luego mensaje) ==================== */}
             {stage === 'rejected' && (
               <motion.div
-                initial={{ opacity: 0, scale: 0.85 }}
+                initial={{ opacity: 0, scale: 0.88 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="w-full max-w-sm rounded-3xl border border-pink-100 bg-white p-5 text-center shadow-2xl"
               >
@@ -635,31 +737,42 @@ export function SobreAnimado({
                     className="h-64 w-full object-cover sm:h-72"
                   />
                 </div>
-                <h3 className="mt-4 text-base font-bold text-marie-ink">
-                  Oh no... dijiste que no 🥺
-                </h3>
-                <p className="mt-1 text-xs text-marie-muted">
-                  {saving
-                    ? 'Anotando tu respuesta en la bitácora...'
-                    : 'Quedó registrado en nuestra bitácora.'}
-                </p>
 
-                <div className="mt-4 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setStage('cards')}
-                    className="btn-secondary flex-1"
-                  >
-                    Elegir otro
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleOnlyViewMonth}
-                    className="btn-primary flex-1"
-                  >
-                    Ver el mes
-                  </button>
-                </div>
+                <AnimatePresence>
+                  {showRejectText && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.35 }}
+                    >
+                      <h3 className="mt-4 text-base font-bold text-marie-ink">
+                        Veee qué mala onda ush 🥺
+                      </h3>
+                      <p className="mt-1 text-xs text-marie-muted">
+                        {saving
+                          ? 'Anotando tu respuesta...'
+                          : 'Ya quedó apuntado en nuestra bitácora eh.'}
+                      </p>
+
+                      <div className="mt-4 flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setStage('cards')}
+                          className="btn-secondary flex-1"
+                        >
+                          Bueno, otro pues
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleOnlyViewMonth}
+                          className="btn-primary flex-1"
+                        >
+                          Ver el mes
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </motion.div>
             )}
           </div>

@@ -14,11 +14,11 @@ export function LoadingScreen() {
   useEffect(() => {
     const fadeTimer = setTimeout(() => {
       setFade(true)
-    }, 1100)
+    }, 1850)
 
     const unmountTimer = setTimeout(() => {
       setShow(false)
-    }, 1700)
+    }, 2450)
 
     return () => {
       clearTimeout(fadeTimer)
@@ -40,16 +40,16 @@ export function LoadingScreen() {
         fade ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
-      <div className="flex flex-col items-center gap-3 px-6">
+      <div className="flex flex-col items-center gap-3 px-6 text-center">
         <img
           src={GIFS.loading}
           alt="Cargando..."
-          className="h-44 w-auto max-w-[72vw] object-contain mix-blend-multiply sm:h-52"
+          className="h-44 w-auto max-w-[74vw] object-contain mix-blend-multiply sm:h-52"
         />
 
         <div className="flex flex-col items-center gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-pink-500">
-            Cargando
+          <span className="text-sm font-semibold tracking-wide text-pink-500 sm:text-base">
+            Espera un cachito yosi yosi...
           </span>
           <div className="mt-1 flex items-center justify-center gap-1.5">
             <span className="h-2 w-2 animate-bounce rounded-full bg-pink-400 [animation-delay:-0.3s]" />
