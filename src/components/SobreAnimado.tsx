@@ -8,6 +8,7 @@ import { CalendarCheck, Check, Heart, Sparkles, X } from 'lucide-react'
 import { GIFS } from '@/lib/constants'
 import { getDayOfWeekLabel, getDaysInMonth, getMonthName, toISODate } from '@/lib/dates'
 import type { Invitacion, Plan } from '@/lib/types'
+import { InvitarModal } from './InvitarModal'
 
 type Stage = 'closed' | 'opening' | 'cards' | 'confirm' | 'pickDay' | 'saved' | 'rejected'
 
@@ -43,6 +44,7 @@ export function SobreAnimado({
   const [selectedDay, setSelectedDay] = useState<number | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [customInviteOpen, setCustomInviteOpen] = useState(false)
 
   const monthName = getMonthName(month)
   const daysInMonth = getDaysInMonth(year, month)
@@ -172,8 +174,10 @@ export function SobreAnimado({
 
   if (!mounted) return null
 
-  return createPortal(
-    <AnimatePresence>
+  return (
+    <>
+      {createPortal(
+        <AnimatePresence>
       {open && (
         <motion.div
           initial={{ opacity: 0 }}
@@ -185,7 +189,7 @@ export function SobreAnimado({
         >
           {/* Barra superior fija */}
           <div
-            className="fixed left-0 right-0 top-0 z-30 flex items-center justify-between px-4 py-3.5 sm:px-6"
+            className="fixed left-0 right-0 top-0 z-30 flex items-center justify-between px-4 py-3 sm:px-6"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -207,7 +211,7 @@ export function SobreAnimado({
           </div>
 
           <div
-            className={`relative mx-auto flex min-h-dvh w-full flex-col items-center justify-center px-3.5 pb-6 pt-14 ${
+            className={`relative mx-auto flex min-h-dvh w-full flex-col items-center justify-center px-3 pb-6 pt-14 sm:px-4 sm:pb-8 sm:pt-16 ${
               stage === 'cards' ? 'max-w-4xl' : 'max-w-lg'
             }`}
             onClick={(e) => e.stopPropagation()}
@@ -216,7 +220,7 @@ export function SobreAnimado({
             <motion.div
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-3 rounded-full border border-pink-200/40 bg-white/15 px-4 py-1 text-xs font-semibold tracking-wide text-pink-100 backdrop-blur-sm"
+              className="mb-1.5 rounded-full border border-pink-200/40 bg-white/15 px-3.5 py-0.5 text-[11px] font-semibold tracking-wide text-pink-100 backdrop-blur-sm sm:mb-3 sm:px-4 sm:py-1 sm:text-xs"
             >
               {monthName} {year}
             </motion.div>
@@ -246,7 +250,7 @@ export function SobreAnimado({
                       key="elige"
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="mb-4 text-center text-xl font-bold tracking-wide text-white drop-shadow sm:text-2xl"
+                      className="mb-3 text-center text-lg font-bold tracking-wide text-white drop-shadow sm:mb-5 sm:text-2xl"
                     >
                       {loadingPlans
                         ? 'Buscando sorpresas...'
@@ -257,9 +261,9 @@ export function SobreAnimado({
                   )}
                 </AnimatePresence>
 
-                {/* 3 Tarjetas verticales estilo img3 */}
+                {/* 3 Tarjetas verticales: 2 arriba + 1 centrada abajo en móvil (todo visible sin scroll), 3 en fila en desktop */}
                 {stage === 'cards' && (
-                  <div className="relative z-20 mb-8 w-full sm:mb-6">
+                  <div className="relative z-20 flex w-full flex-col items-center gap-3.5 sm:gap-5">
                     {!loadingPlans && plans.length === 0 ? (
                       <motion.div
                         initial={{ opacity: 0, y: 30, scale: 0.92 }}
@@ -281,29 +285,32 @@ export function SobreAnimado({
                         </button>
                       </motion.div>
                     ) : (
-                      <div className="mx-auto flex w-full max-w-md flex-col gap-3 sm:max-w-none sm:grid sm:grid-cols-3 sm:items-center sm:gap-5">
+                      <div className="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-3 sm:items-center sm:gap-5">
                         {plans.map((plan, index) => {
-                          const isCenter = index === 1 && plans.length === 3
+                          const isThirdOnMobile = index === 2 && plans.length === 3
+                          const isCenterDesktop = index === 1 && plans.length === 3
                           const pastel = CARD_PASTELS[index % CARD_PASTELS.length]
 
                           return (
                             <motion.div
                               key={plan.id}
-                              initial={{ opacity: 0, y: 40, scale: 0.94 }}
+                              initial={{ opacity: 0, y: 40, scale: 0.92 }}
                               animate={{ opacity: 1, y: 0, scale: 1 }}
                               transition={{
                                 delay: index * 0.14,
                                 type: 'spring',
-                                stiffness: 220,
+                                stiffness: 210,
                                 damping: 20,
                               }}
-                              whileHover={{ y: -4 }}
-                              className={`flex w-full flex-row items-center gap-3 overflow-hidden rounded-3xl border border-white/80 bg-white p-2.5 text-left shadow-[0_16px_36px_rgba(0,0,0,0.26)] sm:flex-col sm:items-stretch sm:gap-0 sm:text-center ${
-                                isCenter ? 'sm:scale-105 sm:z-10' : ''
-                              }`}
+                              whileHover={{ y: -6 }}
+                              className={`flex flex-col overflow-hidden rounded-2xl border border-white/80 bg-white p-2 text-center shadow-[0_16px_38px_rgba(0,0,0,0.28)] sm:rounded-3xl sm:p-2.5 ${
+                                isThirdOnMobile
+                                  ? 'col-span-2 mx-auto w-[62%] sm:col-span-1 sm:w-auto'
+                                  : 'w-full'
+                              } ${isCenterDesktop ? 'sm:scale-105 sm:z-10' : ''}`}
                             >
                               <div
-                                className={`relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br sm:aspect-[4/3] sm:h-auto sm:w-full ${pastel}`}
+                                className={`relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br sm:aspect-[4/3] sm:rounded-2xl ${pastel}`}
                               >
                                 {plan.imagen_url ? (
                                   <img
@@ -318,12 +325,12 @@ export function SobreAnimado({
                                 )}
                               </div>
 
-                              <div className="flex min-w-0 flex-1 flex-col items-start justify-center pr-1 sm:items-center sm:px-3 sm:pb-4 sm:pt-4">
-                                <h3 className="line-clamp-2 text-sm font-bold leading-tight text-marie-ink sm:text-base sm:leading-snug">
+                              <div className="flex flex-1 flex-col items-center px-1.5 pb-2.5 pt-2.5 sm:px-3 sm:pb-4 sm:pt-4">
+                                <h3 className="line-clamp-2 text-[13px] font-bold leading-tight text-marie-ink sm:text-base sm:leading-snug">
                                   {plan.titulo}
                                 </h3>
                                 {plan.descripcion && (
-                                  <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-marie-muted sm:mt-1.5 sm:line-clamp-3 sm:text-xs sm:leading-relaxed">
+                                  <p className="mt-1 line-clamp-2 text-[10.5px] leading-snug text-marie-muted sm:mt-1.5 sm:line-clamp-3 sm:text-xs sm:leading-relaxed">
                                     {plan.descripcion}
                                   </p>
                                 )}
@@ -331,7 +338,8 @@ export function SobreAnimado({
                                 <button
                                   type="button"
                                   onClick={() => handleChoosePlan(plan)}
-                                  className="btn-primary !mt-2.5 !px-5 !py-1.5 !text-[11px] sm:!mt-4 sm:!px-6 sm:!py-2 sm:!text-xs"
+                                  className="btn-primary !mt-auto !px-4 !py-1.5 !text-[11px] sm:!mt-4 sm:!px-6 sm:!py-2 sm:!text-xs"
+                                  style={{ marginTop: 10 }}
                                 >
                                   Elegir
                                 </button>
@@ -341,6 +349,18 @@ export function SobreAnimado({
                         })}
                       </div>
                     )}
+
+                    {/* Botón aparte para que ella proponga su propia idea */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose()
+                        setCustomInviteOpen(true)
+                      }}
+                      className="inline-flex items-center justify-center rounded-full border border-pink-200/60 bg-white/95 px-5 py-2.5 text-xs font-semibold text-pink-600 shadow-lg transition-all hover:bg-pink-50 active:scale-95 sm:text-sm"
+                    >
+                      ¿O se te ocurre algo más? jeje 🐾
+                    </button>
                   </div>
                 )}
 
@@ -650,6 +670,16 @@ export function SobreAnimado({
         </motion.div>
       )}
     </AnimatePresence>,
-    document.body
+        document.body
+      )}
+
+      <InvitarModal
+        open={customInviteOpen}
+        onClose={() => setCustomInviteOpen(false)}
+        defaultFecha={toISODate(year, month, 1)}
+        creadaPor="ella"
+        onSaved={(inv) => onPlanSaved?.(inv)}
+      />
+    </>
   )
 }
