@@ -1,0 +1,171 @@
+'use client'
+
+import { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
+import { motion } from 'framer-motion'
+import { CalendarHeart, ChevronLeft, ChevronRight, Mail } from 'lucide-react'
+import { getMonthsOfYear } from '@/lib/dates'
+import type { MesResumen } from '@/lib/types'
+import { SobreAnimado } from './SobreAnimado'
+
+export function InicioClient({ initialYear }: { initialYear: number }) {
+  const [year, setYear] = useState(initialYear)
+  const [meses, setMeses] = useState<MesResumen[]>(() =>
+    getMonthsOfYear(initialYear).map((m) => ({ ...m, cantidadPlanes: 0 }))
+  )
+  const [loading, setLoading] = useState(true)
+  const [activeMonth, setActiveMonth] = useState<{ year: number; month: number } | null>(null)
+  const [configError, setConfigError] = useState<string | null>(null)
+
+  const loadResumen = useCallback(async (targetYear: number) => {
+    setLoading(true)
+    setConfigError(null)
+    try {
+      const res = await fetch(`/api/resumen?year=${targetYear}`)
+      const data = await res.json()
+      if (!res.ok) {
+        setConfigError(data.error || 'Aún no se pudo conectar con Supabase.')
+        setMeses(getMonthsOfYear(targetYear).map((m) => ({ ...m, cantidadPlanes: 0 })))
+        return
+      }
+      setMeses(data.meses ?? [])
+    } catch {
+      setConfigError('No se pudieron cargar los meses.')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    loadResumen(year)
+  }, [year, loadResumen])
+
+  const totalPlanes = meses.reduce((acc, m) => acc + m.cantidadPlanes, 0)
+
+  return (
+    <div className="space-y-5">
+      {/* Encabezado de bienvenida */}
+      <section className="card-domun relative overflow-hidden p-5 sm:p-6">
+        <div className="absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-pink-400 via-rose-300 to-pink-400" />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-pink-400">
+              Nuestro año juntos
+            </p>
+            <h1 className="mt-1 text-xl font-bold text-marie-ink sm:text-2xl">
+              Toca un mes y abre tu sobre 💌
+            </h1>
+            <p className="mt-1 text-xs text-marie-muted sm:text-sm">
+              {loading
+                ? 'Contando nuestros planes...'
+                : `${totalPlanes} ${totalPlanes === 1 ? 'plan guardado' : 'planes guardados'} en ${year}`}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 self-start sm:self-center">
+            <button
+              type="button"
+              onClick={() => setYear((y) => y - 1)}
+              className="btn-secondary !h-9 !w-9 !p-0"
+              aria-label="Año anterior"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <span className="min-w-[60px] text-center text-sm font-bold text-marie-ink">
+              {year}
+            </span>
+            <button
+              type="button"
+              onClick={() => setYear((y) => y + 1)}
+              className="btn-secondary !h-9 !w-9 !p-0"
+              aria-label="Año siguiente"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {configError && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
+          {configError}
+        </div>
+      )}
+
+      {/* Tarjetas por mes */}
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4">
+        {meses.map((mes, idx) => {
+          const hasPlanes = mes.cantidadPlanes > 0
+          return (
+            <motion.div
+              key={`${mes.year}-${mes.month}`}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.025 }}
+              className="card-domun group relative flex flex-col overflow-hidden"
+            >
+              {/* Línea rosada arriba si el mes tiene planes */}
+              {hasPlanes && (
+                <div className="h-1.5 w-full bg-gradient-to-r from-pink-400 via-rose-400 to-pink-300" />
+              )}
+
+              <button
+                type="button"
+                onClick={() => setActiveMonth({ year: mes.year, month: mes.month })}
+                className="flex flex-1 flex-col items-start p-4 text-left transition-colors hover:bg-pink-50/40 active:scale-[0.98]"
+              >
+                <div className="flex w-full items-center justify-between">
+                  <span className="text-[11px] font-semibold text-pink-400">{mes.year}</span>
+                  <span
+                    className={`flex h-7 w-7 items-center justify-center rounded-full transition-transform group-hover:scale-110 ${
+                      hasPlanes
+                        ? 'bg-pink-100 text-pink-500'
+                        : 'bg-gray-100 text-gray-400'
+                    }`}
+                  >
+                    <Mail className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+
+                <h2 className="mt-2 text-base font-bold text-marie-ink sm:text-lg">
+                  {mes.nombre}
+                </h2>
+
+                <div className="mt-3 flex items-center gap-1.5">
+                  <CalendarHeart
+                    className={`h-3.5 w-3.5 ${hasPlanes ? 'text-pink-500' : 'text-gray-300'}`}
+                  />
+                  <span
+                    className={`text-xs font-medium ${
+                      hasPlanes ? 'text-pink-600' : 'text-marie-muted'
+                    }`}
+                  >
+                    {mes.cantidadPlanes}{' '}
+                    {mes.cantidadPlanes === 1 ? 'plan' : 'planes'}
+                  </span>
+                </div>
+              </button>
+
+              <div className="border-t border-pink-50 px-3 py-2">
+                <Link
+                  href={`/mes/${mes.year}/${mes.month}`}
+                  className="block text-center text-[11px] font-semibold text-marie-muted transition-colors hover:text-pink-500"
+                >
+                  Ver días →
+                </Link>
+              </div>
+            </motion.div>
+          )
+        })}
+      </section>
+
+      <SobreAnimado
+        open={Boolean(activeMonth)}
+        year={activeMonth?.year ?? year}
+        month={activeMonth?.month ?? 1}
+        onClose={() => setActiveMonth(null)}
+        onPlanSaved={() => loadResumen(year)}
+      />
+    </div>
+  )
+}
