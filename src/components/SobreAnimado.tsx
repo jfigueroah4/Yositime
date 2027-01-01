@@ -261,9 +261,9 @@ export function SobreAnimado({
                   )}
                 </AnimatePresence>
 
-                {/* 3 Tarjetas verticales: 2 arriba + 1 centrada abajo en móvil (todo visible sin scroll), 3 en fila en desktop */}
+                {/* 3 Tarjetas verticales: una abajo de la otra cabiendo en pantalla en móvil, 3 en fila en desktop */}
                 {stage === 'cards' && (
-                  <div className="relative z-20 flex w-full flex-col items-center gap-3.5 sm:gap-5">
+                  <div className="relative z-20 flex w-full flex-col items-center gap-2.5 sm:gap-5">
                     {!loadingPlans && plans.length === 0 ? (
                       <motion.div
                         initial={{ opacity: 0, y: 30, scale: 0.92 }}
@@ -285,32 +285,29 @@ export function SobreAnimado({
                         </button>
                       </motion.div>
                     ) : (
-                      <div className="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-3 sm:items-center sm:gap-5">
+                      <div className="mx-auto flex w-full max-w-[300px] flex-col gap-2 sm:max-w-none sm:grid sm:grid-cols-3 sm:items-center sm:gap-5">
                         {plans.map((plan, index) => {
-                          const isThirdOnMobile = index === 2 && plans.length === 3
                           const isCenterDesktop = index === 1 && plans.length === 3
                           const pastel = CARD_PASTELS[index % CARD_PASTELS.length]
 
                           return (
                             <motion.div
                               key={plan.id}
-                              initial={{ opacity: 0, y: 40, scale: 0.92 }}
+                              initial={{ opacity: 0, y: 32, scale: 0.94 }}
                               animate={{ opacity: 1, y: 0, scale: 1 }}
                               transition={{
                                 delay: index * 0.14,
                                 type: 'spring',
-                                stiffness: 210,
-                                damping: 20,
+                                stiffness: 220,
+                                damping: 21,
                               }}
-                              whileHover={{ y: -6 }}
-                              className={`flex flex-col overflow-hidden rounded-2xl border border-white/80 bg-white p-2 text-center shadow-[0_16px_38px_rgba(0,0,0,0.28)] sm:rounded-3xl sm:p-2.5 ${
-                                isThirdOnMobile
-                                  ? 'col-span-2 mx-auto w-[62%] sm:col-span-1 sm:w-auto'
-                                  : 'w-full'
-                              } ${isCenterDesktop ? 'sm:scale-105 sm:z-10' : ''}`}
+                              whileHover={{ y: -4 }}
+                              className={`flex w-full flex-col overflow-hidden rounded-2xl border border-white/80 bg-white p-1.5 text-center shadow-[0_14px_32px_rgba(0,0,0,0.26)] sm:rounded-3xl sm:p-2.5 ${
+                                isCenterDesktop ? 'sm:scale-105 sm:z-10' : ''
+                              }`}
                             >
                               <div
-                                className={`relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br sm:aspect-[4/3] sm:rounded-2xl ${pastel}`}
+                                className={`relative flex h-[74px] w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br sm:h-auto sm:aspect-[4/3] sm:rounded-2xl ${pastel}`}
                               >
                                 {plan.imagen_url ? (
                                   <img
@@ -319,18 +316,18 @@ export function SobreAnimado({
                                     className="h-full w-full object-cover"
                                   />
                                 ) : (
-                                  <span className="select-none text-4xl drop-shadow-sm sm:text-6xl">
+                                  <span className="select-none text-3xl drop-shadow-sm sm:text-6xl">
                                     {plan.emoji || '🎀'}
                                   </span>
                                 )}
                               </div>
 
-                              <div className="flex flex-1 flex-col items-center px-1.5 pb-2.5 pt-2.5 sm:px-3 sm:pb-4 sm:pt-4">
-                                <h3 className="line-clamp-2 text-[13px] font-bold leading-tight text-marie-ink sm:text-base sm:leading-snug">
+                              <div className="flex flex-1 flex-col items-center px-2 pb-1.5 pt-1.5 sm:px-3 sm:pb-4 sm:pt-4">
+                                <h3 className="line-clamp-1 text-[12.5px] font-bold leading-tight text-marie-ink sm:line-clamp-2 sm:text-base sm:leading-snug">
                                   {plan.titulo}
                                 </h3>
                                 {plan.descripcion && (
-                                  <p className="mt-1 line-clamp-2 text-[10.5px] leading-snug text-marie-muted sm:mt-1.5 sm:line-clamp-3 sm:text-xs sm:leading-relaxed">
+                                  <p className="mt-0.5 line-clamp-1 text-[10px] leading-snug text-marie-muted sm:mt-1.5 sm:line-clamp-3 sm:text-xs sm:leading-relaxed">
                                     {plan.descripcion}
                                   </p>
                                 )}
@@ -338,8 +335,7 @@ export function SobreAnimado({
                                 <button
                                   type="button"
                                   onClick={() => handleChoosePlan(plan)}
-                                  className="btn-primary !mt-auto !px-4 !py-1.5 !text-[11px] sm:!mt-4 sm:!px-6 sm:!py-2 sm:!text-xs"
-                                  style={{ marginTop: 10 }}
+                                  className="btn-primary !mt-1.5 !px-5 !py-1 !text-[10.5px] sm:!mt-4 sm:!px-6 sm:!py-2 sm:!text-xs"
                                 >
                                   Elegir
                                 </button>
@@ -357,7 +353,7 @@ export function SobreAnimado({
                         onClose()
                         setCustomInviteOpen(true)
                       }}
-                      className="inline-flex items-center justify-center rounded-full border border-pink-200/60 bg-white/95 px-5 py-2.5 text-xs font-semibold text-pink-600 shadow-lg transition-all hover:bg-pink-50 active:scale-95 sm:text-sm"
+                      className="inline-flex items-center justify-center rounded-full border border-pink-200/60 bg-white/95 px-5 py-2 text-xs font-semibold text-pink-600 shadow-lg transition-all hover:bg-pink-50 active:scale-95 sm:py-2.5 sm:text-sm"
                     >
                       ¿O se te ocurre algo más? jeje 🐾
                     </button>
