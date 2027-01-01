@@ -58,6 +58,11 @@ revoke all on public.planes from anon, authenticated;
 revoke all on public.invitaciones from anon, authenticated;
 revoke all on public.fotos from anon, authenticated;
 
+grant usage on schema public to service_role;
+grant all privileges on table public.planes to service_role;
+grant all privileges on table public.invitaciones to service_role;
+grant all privileges on table public.fotos to service_role;
+
 -- =====================================================================
 -- Bucket privado de Storage: fotos
 -- =====================================================================
