@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CalendarCheck, Check, Heart, Sparkles, X } from 'lucide-react'
@@ -34,6 +35,7 @@ export function SobreAnimado({
   insideMonth = false,
 }: SobreAnimadoProps) {
   const router = useRouter()
+  const [mounted, setMounted] = useState(false)
   const [stage, setStage] = useState<Stage>('closed')
   const [plans, setPlans] = useState<Plan[]>([])
   const [loadingPlans, setLoadingPlans] = useState(false)
@@ -44,6 +46,28 @@ export function SobreAnimado({
 
   const monthName = getMonthName(month)
   const daysInMonth = getDaysInMonth(year, month)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  // Bloquear scroll del fondo mientras el modal está abierto
+  useEffect(() => {
+    if (!open) return
+    const prevBodyOverflow = document.body.style.overflow
+    const prevHtmlOverflow = document.documentElement.style.overflow
+    const prevBodyOverscroll = document.body.style.overscrollBehavior
+
+    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+    document.body.style.overscrollBehavior = 'none'
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow
+      document.documentElement.style.overflow = prevHtmlOverflow
+      document.body.style.overscrollBehavior = prevBodyOverscroll
+    }
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -146,7 +170,9 @@ export function SobreAnimado({
 
   const isFlapOpen = stage === 'opening' || stage === 'cards'
 
-  return (
+  if (!mounted) return null
+
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -154,12 +180,12 @@ export function SobreAnimado({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-[120] overflow-y-auto bg-[#1F1219]/75 backdrop-blur-md"
+          className="fixed inset-0 !m-0 z-[200] overflow-y-auto overscroll-contain bg-[#1F1219]/80 backdrop-blur-md"
           onClick={onClose}
         >
           {/* Barra superior fija */}
           <div
-            className="fixed left-0 right-0 top-0 z-30 flex items-center justify-between px-4 py-3 sm:px-6"
+            className="fixed left-0 right-0 top-0 z-30 flex items-center justify-between px-4 py-3.5 sm:px-6"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -181,7 +207,7 @@ export function SobreAnimado({
           </div>
 
           <div
-            className={`relative mx-auto flex min-h-full w-full flex-col items-center justify-center px-4 pb-8 pt-16 ${
+            className={`relative mx-auto flex min-h-dvh w-full flex-col items-center justify-center px-4 pb-8 pt-16 ${
               stage === 'cards' ? 'max-w-4xl' : 'max-w-lg'
             }`}
             onClick={(e) => e.stopPropagation()}
@@ -220,7 +246,7 @@ export function SobreAnimado({
                       key="elige"
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="mb-5 text-center text-xl font-bold tracking-wide text-white drop-shadow sm:text-2xl"
+                      className="mb-4 text-center text-xl font-bold tracking-wide text-white drop-shadow sm:text-2xl"
                     >
                       {loadingPlans
                         ? 'Buscando sorpresas...'
@@ -231,9 +257,9 @@ export function SobreAnimado({
                   )}
                 </AnimatePresence>
 
-                {/* 3 Tarjetas verticales estilo img3 (imagen arriba, título, descripción y botón centrado) */}
+                {/* 3 Tarjetas verticales estilo img3 */}
                 {stage === 'cards' && (
-                  <div className="relative z-20 mb-6 w-full">
+                  <div className="relative z-20 mb-8 w-full sm:mb-6">
                     {!loadingPlans && plans.length === 0 ? (
                       <motion.div
                         initial={{ opacity: 0, y: 30, scale: 0.92 }}
@@ -255,7 +281,7 @@ export function SobreAnimado({
                         </button>
                       </motion.div>
                     ) : (
-                      <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 pt-2 sm:grid sm:grid-cols-3 sm:items-center sm:overflow-visible sm:pb-0">
+                      <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain touch-pan-x px-2 pb-3 pt-2 sm:grid sm:grid-cols-3 sm:items-center sm:overflow-visible sm:px-0 sm:pb-0">
                         {plans.map((plan, index) => {
                           const isCenter = index === 1 && plans.length === 3
                           const pastel = CARD_PASTELS[index % CARD_PASTELS.length]
@@ -276,7 +302,6 @@ export function SobreAnimado({
                                 isCenter ? 'sm:scale-105 sm:z-10' : ''
                               }`}
                             >
-                              {/* Área de imagen / ilustración */}
                               <div
                                 className={`relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br ${pastel}`}
                               >
@@ -287,13 +312,12 @@ export function SobreAnimado({
                                     className="h-full w-full object-cover"
                                   />
                                 ) : (
-                                  <span className="text-6xl drop-shadow-sm select-none">
+                                  <span className="select-none text-6xl drop-shadow-sm">
                                     {plan.emoji || '🎀'}
                                   </span>
                                 )}
                               </div>
 
-                              {/* Contenido centrado */}
                               <div className="flex flex-1 flex-col items-center px-3 pb-4 pt-4">
                                 <h3 className="text-base font-bold leading-snug text-marie-ink">
                                   {plan.titulo}
@@ -307,7 +331,7 @@ export function SobreAnimado({
                                 <button
                                   type="button"
                                   onClick={() => handleChoosePlan(plan)}
-                                  className="btn-primary mt-auto pt-0 !mt-4 !px-6 !py-2 !text-xs"
+                                  className="btn-primary !mt-auto !mt-4 !px-6 !py-2 !text-xs"
                                 >
                                   Elegir
                                 </button>
@@ -318,7 +342,7 @@ export function SobreAnimado({
                       </div>
                     )}
                     {plans.length > 1 && (
-                      <p className="mt-1 text-center text-[11px] font-medium text-pink-100/80 sm:hidden">
+                      <p className="mt-2 text-center text-[11px] font-medium text-pink-100/85 sm:hidden">
                         Desliza para ver las 3 tarjetas →
                       </p>
                     )}
@@ -348,10 +372,8 @@ export function SobreAnimado({
                   aria-label="Abrir sobre sorpresa"
                   className="relative mx-auto block h-[196px] w-[300px] focus:outline-none sm:h-[224px] sm:w-[346px] [perspective:1100px]"
                 >
-                  {/* Fondo interior */}
                   <div className="absolute inset-0 overflow-hidden rounded-xl border border-pink-100 bg-gradient-to-b from-pink-100 via-pink-50 to-white shadow-[0_24px_60px_rgba(0,0,0,0.38)]" />
 
-                  {/* Papel interior asomándose */}
                   <motion.div
                     animate={{ y: isFlapOpen ? -24 : 0 }}
                     transition={{ duration: 0.45, ease: 'easeOut' }}
@@ -360,7 +382,6 @@ export function SobreAnimado({
                     <Sparkles className="h-6 w-6 text-pink-200" />
                   </motion.div>
 
-                  {/* Solapas laterales e inferior */}
                   <div
                     className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl"
                     style={{ zIndex: 10 }}
@@ -388,7 +409,6 @@ export function SobreAnimado({
                     />
                   </div>
 
-                  {/* Solapa superior triangular */}
                   <motion.div
                     animate={{ rotateX: isFlapOpen ? 180 : 0 }}
                     transition={{ duration: 0.55, ease: [0.4, 0, 0.2, 1] }}
@@ -408,7 +428,7 @@ export function SobreAnimado({
                     />
                   </motion.div>
 
-                  {/* Wrapper fijo para centrar perfectamente el sello rosado de patita */}
+                  {/* Sello rosado de patita centrado */}
                   <div className="pointer-events-none absolute left-1/2 top-[56%] z-30 -translate-x-1/2 -translate-y-1/2">
                     <motion.div
                       animate={{
@@ -503,7 +523,7 @@ export function SobreAnimado({
                   </div>
                 </div>
 
-                <div className="grid max-h-[46vh] grid-cols-5 gap-2 overflow-y-auto py-1 pr-1 sm:grid-cols-7">
+                <div className="grid max-h-[46vh] grid-cols-5 gap-2 overflow-y-auto overscroll-contain py-1 pr-1 sm:grid-cols-7">
                   {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
                     const active = selectedDay === day
                     return (
@@ -632,6 +652,7 @@ export function SobreAnimado({
           </div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   )
 }
