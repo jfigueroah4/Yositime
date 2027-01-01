@@ -1,5 +1,7 @@
 import { MesClient } from '@/components/MesClient'
 
+export const runtime = 'edge'
+
 export default async function MesPage({
   params,
 }: {

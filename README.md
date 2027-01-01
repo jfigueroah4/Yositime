@@ -39,25 +39,17 @@ Página web mobile-first hecha con **Next.js App Router**, **TypeScript**, **Tai
    ```
 3. Abre `http://localhost:3000`.
 
-## 3. Subir a Cloudflare Workers (OpenNext)
-1. Inicia sesión en Cloudflare con Wrangler:
-   ```bash
-   pnpm exec wrangler login
-   ```
-2. Guarda las variables secretas en Cloudflare Workers (nunca en el repositorio):
-   ```bash
-   pnpm exec wrangler secret put SUPABASE_URL
-   pnpm exec wrangler secret put SUPABASE_SERVICE_ROLE_KEY
-   ```
-   *(Opcional si cambias el nombre del bucket:)*
-   ```bash
-   pnpm exec wrangler secret put SUPABASE_STORAGE_BUCKET
-   ```
-3. Compila y despliega con el adaptador OpenNext:
-   ```bash
-   pnpm deploy
-   ```
-   O si prefieres probar localmente como Worker antes de subir:
-   ```bash
-   pnpm preview
-   ```
+## 3. Subir a Cloudflare Pages (`yositime.pages.dev`)
+1. En Cloudflare ve a **Workers & Pages → Create → Pages → Connect to Git**.
+2. Elige el repositorio `jfigueroah4/Yositime`.
+3. Configura:
+   - **Framework preset:** `Next.js`
+   - **Build command:** `pnpm run pages:build`
+   - **Build output directory:** `.vercel/output/static`
+4. En **Environment variables** agrega:
+   - `SUPABASE_URL` → `https://gppygcgnzwcvikukdfsc.supabase.co`
+   - `SUPABASE_SERVICE_ROLE_KEY` → tu llave secreta *(**Encrypt**)*
+   - `SUPABASE_STORAGE_BUCKET` → `fotos`
+   - `NODE_VERSION` → `22`
+5. Haz clic en **Save and Deploy**. Tu sitio quedará en `https://yositime.pages.dev` (sin subdominio de cuenta).
+6. En **Settings → Functions → Compatibility flags**, asegúrate de tener `nodejs_compat`.

@@ -3,6 +3,7 @@ import { createSignedFotoUrl, getStorageBucket, getSupabaseAdmin } from '@/lib/s
 import { getMonthDateRange } from '@/lib/dates'
 import type { Foto } from '@/lib/types'
 
+export const runtime = 'edge'
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {

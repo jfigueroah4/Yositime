@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getStorageBucket, getSupabaseAdmin } from '@/lib/supabase/server'
 
+export const runtime = 'edge'
 export const dynamic = 'force-dynamic'
 
 export async function DELETE(

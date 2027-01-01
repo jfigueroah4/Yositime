@@ -3,6 +3,7 @@ import { createSignedFotoUrl, getSupabaseAdmin } from '@/lib/supabase/server'
 import { getMonthDateRange } from '@/lib/dates'
 import type { CreadorInvitacion, EstadoInvitacion, Invitacion } from '@/lib/types'
 
+export const runtime = 'edge'
 export const dynamic = 'force-dynamic'
 
 const CREADORES: CreadorInvitacion[] = ['yo', 'ella']

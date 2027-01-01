@@ -7,9 +7,10 @@
 /.next/
 /out/
 
-# opennext / cloudflare
+# opennext / cloudflare / vercel
 /.open-next/
 /.wrangler/
+/.vercel/
 .dev.vars
 
 # production

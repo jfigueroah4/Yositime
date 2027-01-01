@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase/server'
 import type { EstadoInvitacion } from '@/lib/types'
 
+export const runtime = 'edge'
 export const dynamic = 'force-dynamic'
 
 const ESTADOS: EstadoInvitacion[] = ['pendiente', 'aceptada', 'rechazada']

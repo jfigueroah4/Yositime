@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase/server'
 
+export const runtime = 'edge'
 export const dynamic = 'force-dynamic'
 
 function shuffle<T>(items: T[]): T[] {
