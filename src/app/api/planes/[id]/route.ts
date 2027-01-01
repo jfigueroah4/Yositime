@@ -13,6 +13,7 @@ export async function PATCH(
       titulo?: string
       descripcion?: string
       emoji?: string
+      imagen_url?: string | null
       activo?: boolean
     }
 
@@ -30,6 +31,9 @@ export async function PATCH(
     if (typeof body.emoji === 'string') {
       updates.emoji = body.emoji.trim() || '🎀'
     }
+    if (body.imagen_url !== undefined) {
+      updates.imagen_url = body.imagen_url?.trim() || null
+    }
     if (typeof body.activo === 'boolean') {
       updates.activo = body.activo
     }
@@ -39,12 +43,24 @@ export async function PATCH(
     }
 
     const supabase = getSupabaseAdmin()
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('planes')
       .update(updates)
       .eq('id', id)
-      .select('id, titulo, descripcion, emoji, activo, created_at')
+      .select('id, titulo, descripcion, emoji, imagen_url, activo, created_at')
       .single()
+
+    if (error && error.message.includes('imagen_url')) {
+      delete updates.imagen_url
+      const fallback = await supabase
+        .from('planes')
+        .update(updates)
+        .eq('id', id)
+        .select('id, titulo, descripcion, emoji, activo, created_at')
+        .single()
+      data = fallback.data ? { ...fallback.data, imagen_url: null } : null
+      error = fallback.error
+    }
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 })

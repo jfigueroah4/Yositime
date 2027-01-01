@@ -10,6 +10,7 @@ const config: Config = {
     extend: {
       fontFamily: {
         poppins: ['var(--font-poppins)', 'Poppins', 'sans-serif'],
+        display: ['var(--font-pacifico)', 'Pacifico', 'cursive'],
         sans: ['var(--font-poppins)', 'Poppins', 'sans-serif'],
       },
       colors: {

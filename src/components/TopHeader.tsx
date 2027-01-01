@@ -33,7 +33,6 @@ export function TopHeader() {
               {[
                 { label: 'Bitácora', href: '/' },
                 { label: 'Galería', href: '/galeria' },
-                { label: 'Panel', href: '/panel' },
               ].map((link) => {
                 const active =
                   link.href === '/'

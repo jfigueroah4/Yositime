@@ -18,6 +18,7 @@ export function PanelClient() {
   const [titulo, setTitulo] = useState('')
   const [descripcion, setDescripcion] = useState('')
   const [emoji, setEmoji] = useState('🎀')
+  const [imagenUrl, setImagenUrl] = useState('')
   const [saving, setSaving] = useState(false)
 
   const [filtroEstado, setFiltroEstado] = useState<'todas' | EstadoInvitacion>('todas')
@@ -54,6 +55,7 @@ export function PanelClient() {
     setTitulo('')
     setDescripcion('')
     setEmoji('🎀')
+    setImagenUrl('')
   }
 
   const handleSubmitPlan = async (e: React.FormEvent) => {
@@ -72,6 +74,7 @@ export function PanelClient() {
             titulo: titulo.trim(),
             descripcion: descripcion.trim(),
             emoji: emoji.trim() || '🎀',
+            imagen_url: imagenUrl.trim() || null,
           }),
         }
       )
@@ -105,6 +108,7 @@ export function PanelClient() {
     setTitulo(plan.titulo)
     setDescripcion(plan.descripcion || '')
     setEmoji(plan.emoji || '🎀')
+    setImagenUrl(plan.imagen_url || '')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -247,6 +251,24 @@ export function PanelClient() {
               rows={2}
               className="input-marie resize-none"
             />
+
+            <input
+              type="url"
+              value={imagenUrl}
+              onChange={(e) => setImagenUrl(e.target.value)}
+              placeholder="URL de imagen para la tarjeta (opcional, ej. https://...)"
+              className="input-marie"
+            />
+
+            {imagenUrl.trim() && (
+              <div className="overflow-hidden rounded-2xl border border-pink-100 bg-pink-50 max-w-[200px]">
+                <img
+                  src={imagenUrl.trim()}
+                  alt="Vista previa"
+                  className="h-28 w-full object-cover"
+                />
+              </div>
+            )}
 
             <button type="submit" disabled={saving} className="btn-primary">
               <Plus className="h-4 w-4" />

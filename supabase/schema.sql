@@ -12,6 +12,7 @@ create table if not exists public.planes (
   titulo text not null,
   descripcion text not null default '',
   emoji text not null default '🎀',
+  imagen_url text,
   activo boolean not null default true,
   created_at timestamptz not null default now()
 );

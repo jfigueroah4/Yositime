@@ -2,12 +2,11 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { CalendarHeart, Images, SlidersHorizontal } from 'lucide-react'
+import { CalendarHeart, Images } from 'lucide-react'
 
 const NAV_ITEMS = [
   { label: 'Bitácora', href: '/', icon: CalendarHeart },
   { label: 'Galería', href: '/galeria', icon: Images },
-  { label: 'Panel', href: '/panel', icon: SlidersHorizontal },
 ]
 
 export function BottomNavbar() {

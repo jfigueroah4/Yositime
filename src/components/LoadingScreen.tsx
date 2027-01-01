@@ -40,14 +40,12 @@ export function LoadingScreen() {
         fade ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
-      <div className="flex flex-col items-center gap-4 px-6">
-        <div className="relative flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-white shadow-card-hover">
-          <img
-            src={GIFS.loading}
-            alt="Cargando..."
-            className="h-full w-full object-cover"
-          />
-        </div>
+      <div className="flex flex-col items-center gap-3 px-6">
+        <img
+          src={GIFS.loading}
+          alt="Cargando..."
+          className="h-44 w-auto max-w-[72vw] object-contain mix-blend-multiply sm:h-52"
+        />
 
         <div className="flex flex-col items-center gap-1.5">
           <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-pink-500">

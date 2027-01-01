@@ -16,9 +16,14 @@ interface SobreAnimadoProps {
   month: number
   onClose: () => void
   onPlanSaved?: (invitacion: Invitacion) => void
-  /** Si ya estamos dentro del mes, al pulsar "Solo ver el mes" simplemente cierra. */
   insideMonth?: boolean
 }
+
+const CARD_PASTELS = [
+  'from-rose-200 via-pink-100 to-orange-100',
+  'from-pink-200 via-fuchsia-100 to-rose-100',
+  'from-sky-100 via-pink-100 to-purple-100',
+]
 
 export function SobreAnimado({
   open,
@@ -149,12 +154,12 @@ export function SobreAnimado({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-[#1F1219]/75 px-4 py-6 backdrop-blur-md overflow-y-auto"
+          className="fixed inset-0 z-[120] overflow-y-auto bg-[#1F1219]/75 backdrop-blur-md"
           onClick={onClose}
         >
-          {/* Barra superior de acciones */}
+          {/* Barra superior fija */}
           <div
-            className="fixed left-0 right-0 top-0 z-20 flex items-center justify-between px-4 py-3 sm:px-6"
+            className="fixed left-0 right-0 top-0 z-30 flex items-center justify-between px-4 py-3 sm:px-6"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -176,19 +181,21 @@ export function SobreAnimado({
           </div>
 
           <div
-            className="relative flex w-full max-w-lg flex-col items-center justify-center my-auto pt-10 pb-4"
+            className={`relative mx-auto flex min-h-full w-full flex-col items-center justify-center px-4 pb-8 pt-16 ${
+              stage === 'cards' ? 'max-w-4xl' : 'max-w-lg'
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Etiqueta del mes */}
             <motion.div
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-4 rounded-full border border-pink-200/40 bg-white/15 px-4 py-1 text-xs font-semibold tracking-wide text-pink-100 backdrop-blur-sm"
+              className="mb-3 rounded-full border border-pink-200/40 bg-white/15 px-4 py-1 text-xs font-semibold tracking-wide text-pink-100 backdrop-blur-sm"
             >
               {monthName} {year}
             </motion.div>
 
-            {/* ==================== ETAPA: SOBRE CERRADO / ABRIENDO / CARTAS ==================== */}
+            {/* ==================== SOBRE CERRADO / ABRIENDO / TARJETAS ==================== */}
             {(stage === 'closed' || stage === 'opening' || stage === 'cards') && (
               <div className="flex w-full flex-col items-center">
                 <AnimatePresence mode="wait">
@@ -213,7 +220,7 @@ export function SobreAnimado({
                       key="elige"
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="mb-4 text-lg font-bold tracking-wide text-white drop-shadow"
+                      className="mb-5 text-center text-xl font-bold tracking-wide text-white drop-shadow sm:text-2xl"
                     >
                       {loadingPlans
                         ? 'Buscando sorpresas...'
@@ -224,14 +231,14 @@ export function SobreAnimado({
                   )}
                 </AnimatePresence>
 
-                {/* Tarjetas de planes que suben una por una desde el sobre */}
+                {/* 3 Tarjetas verticales estilo img3 (imagen arriba, título, descripción y botón centrado) */}
                 {stage === 'cards' && (
-                  <div className="relative z-30 mb-4 flex w-full flex-col gap-2.5 px-1 sm:mb-5">
+                  <div className="relative z-20 mb-6 w-full">
                     {!loadingPlans && plans.length === 0 ? (
                       <motion.div
                         initial={{ opacity: 0, y: 30, scale: 0.92 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        className="rounded-2xl border border-pink-100 bg-white p-5 text-center shadow-2xl"
+                        className="mx-auto max-w-sm rounded-3xl border border-pink-100 bg-white p-6 text-center shadow-2xl"
                       >
                         <p className="text-sm font-semibold text-marie-ink">
                           Agrega planes en el Panel para llenar el sobre 💌
@@ -242,48 +249,78 @@ export function SobreAnimado({
                             onClose()
                             router.push('/panel')
                           }}
-                          className="btn-primary mt-3 !py-2 !text-xs"
+                          className="btn-primary mt-4 !py-2 !text-xs"
                         >
                           Ir al Panel
                         </button>
                       </motion.div>
                     ) : (
-                      plans.map((plan, index) => (
-                        <motion.button
-                          key={plan.id}
-                          type="button"
-                          onClick={() => handleChoosePlan(plan)}
-                          initial={{ opacity: 0, y: 90, scale: 0.85, rotate: index === 0 ? -3 : index === 2 ? 3 : 0 }}
-                          animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
-                          transition={{
-                            delay: index * 0.22,
-                            type: 'spring',
-                            stiffness: 220,
-                            damping: 20,
-                          }}
-                          whileHover={{ scale: 1.025, y: -2 }}
-                          whileTap={{ scale: 0.97 }}
-                          className="group relative flex w-full items-center gap-3.5 overflow-hidden rounded-2xl border border-pink-100 bg-white p-3.5 text-left shadow-[0_14px_30px_rgba(0,0,0,0.22)] transition-colors hover:border-pink-300"
-                        >
-                          <div className="absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-pink-400 via-rose-300 to-pink-400" />
-                          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-pink-50 text-2xl transition-transform group-hover:scale-110">
-                            {plan.emoji || '🎀'}
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-bold text-marie-ink">
-                              {plan.titulo}
-                            </p>
-                            {plan.descripcion && (
-                              <p className="mt-0.5 line-clamp-2 text-xs text-marie-muted">
-                                {plan.descripcion}
-                              </p>
-                            )}
-                          </div>
-                          <span className="shrink-0 rounded-full bg-pink-50 px-2.5 py-1 text-[10px] font-bold text-pink-500">
-                            Elegir
-                          </span>
-                        </motion.button>
-                      ))
+                      <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 pt-2 sm:grid sm:grid-cols-3 sm:items-center sm:overflow-visible sm:pb-0">
+                        {plans.map((plan, index) => {
+                          const isCenter = index === 1 && plans.length === 3
+                          const pastel = CARD_PASTELS[index % CARD_PASTELS.length]
+
+                          return (
+                            <motion.div
+                              key={plan.id}
+                              initial={{ opacity: 0, y: 90, scale: 0.85 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              transition={{
+                                delay: index * 0.22,
+                                type: 'spring',
+                                stiffness: 210,
+                                damping: 20,
+                              }}
+                              whileHover={{ y: -6 }}
+                              className={`flex w-[78vw] max-w-[260px] shrink-0 snap-center flex-col overflow-hidden rounded-3xl border border-white/80 bg-white p-2.5 text-center shadow-[0_20px_45px_rgba(0,0,0,0.28)] sm:w-auto sm:max-w-none ${
+                                isCenter ? 'sm:scale-105 sm:z-10' : ''
+                              }`}
+                            >
+                              {/* Área de imagen / ilustración */}
+                              <div
+                                className={`relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br ${pastel}`}
+                              >
+                                {plan.imagen_url ? (
+                                  <img
+                                    src={plan.imagen_url}
+                                    alt={plan.titulo}
+                                    className="h-full w-full object-cover"
+                                  />
+                                ) : (
+                                  <span className="text-6xl drop-shadow-sm select-none">
+                                    {plan.emoji || '🎀'}
+                                  </span>
+                                )}
+                              </div>
+
+                              {/* Contenido centrado */}
+                              <div className="flex flex-1 flex-col items-center px-3 pb-4 pt-4">
+                                <h3 className="text-base font-bold leading-snug text-marie-ink">
+                                  {plan.titulo}
+                                </h3>
+                                {plan.descripcion && (
+                                  <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-marie-muted">
+                                    {plan.descripcion}
+                                  </p>
+                                )}
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleChoosePlan(plan)}
+                                  className="btn-primary mt-auto pt-0 !mt-4 !px-6 !py-2 !text-xs"
+                                >
+                                  Elegir
+                                </button>
+                              </div>
+                            </motion.div>
+                          )
+                        })}
+                      </div>
+                    )}
+                    {plans.length > 1 && (
+                      <p className="mt-1 text-center text-[11px] font-medium text-pink-100/80 sm:hidden">
+                        Desliza para ver las 3 tarjetas →
+                      </p>
                     )}
                   </div>
                 )}
@@ -292,10 +329,10 @@ export function SobreAnimado({
                 <motion.button
                   type="button"
                   onClick={handleOpenEnvelope}
-                  initial={{ opacity: 0, scale: 0.75, y: 40 }}
+                  initial={{ opacity: 0, scale: 0.75, y: 36 }}
                   animate={{
                     opacity: 1,
-                    scale: stage === 'cards' ? 0.76 : 1,
+                    scale: stage === 'cards' ? 0.62 : 1,
                     y: stage === 'closed' ? [0, -10, 0] : 0,
                   }}
                   transition={
@@ -309,26 +346,25 @@ export function SobreAnimado({
                   }
                   disabled={stage !== 'closed'}
                   aria-label="Abrir sobre sorpresa"
-                  className="relative mx-auto block h-[195px] w-[300px] sm:h-[225px] sm:w-[346px] focus:outline-none [perspective:1100px]"
+                  className="relative mx-auto block h-[196px] w-[300px] focus:outline-none sm:h-[224px] sm:w-[346px] [perspective:1100px]"
                 >
-                  {/* Interior rosado suave visible cuando se abre */}
-                  <div className="absolute inset-0 overflow-hidden rounded-xl bg-gradient-to-b from-pink-100 via-pink-50 to-white shadow-[0_24px_60px_rgba(0,0,0,0.38)] border border-pink-100" />
+                  {/* Fondo interior */}
+                  <div className="absolute inset-0 overflow-hidden rounded-xl border border-pink-100 bg-gradient-to-b from-pink-100 via-pink-50 to-white shadow-[0_24px_60px_rgba(0,0,0,0.38)]" />
 
                   {/* Papel interior asomándose */}
                   <motion.div
                     animate={{ y: isFlapOpen ? -24 : 0 }}
                     transition={{ duration: 0.45, ease: 'easeOut' }}
-                    className="absolute left-5 right-5 top-4 bottom-6 rounded-lg bg-white border border-pink-100 shadow-sm flex items-center justify-center"
+                    className="absolute bottom-6 left-5 right-5 top-4 flex items-center justify-center rounded-lg border border-pink-100 bg-white shadow-sm"
                   >
                     <Sparkles className="h-6 w-6 text-pink-200" />
                   </motion.div>
 
-                  {/* Solapas laterales e inferior (vista trasera del sobre) */}
+                  {/* Solapas laterales e inferior */}
                   <div
-                    className="pointer-events-none absolute inset-0 rounded-xl overflow-hidden"
+                    className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl"
                     style={{ zIndex: 10 }}
                   >
-                    {/* Triángulo izquierdo */}
                     <div
                       className="absolute inset-0 bg-[#FAF6F8]"
                       style={{
@@ -336,7 +372,6 @@ export function SobreAnimado({
                         filter: 'drop-shadow(1px 0 1px rgba(236,72,153,0.12))',
                       }}
                     />
-                    {/* Triángulo derecho */}
                     <div
                       className="absolute inset-0 bg-[#FAF6F8]"
                       style={{
@@ -344,7 +379,6 @@ export function SobreAnimado({
                         filter: 'drop-shadow(-1px 0 1px rgba(236,72,153,0.12))',
                       }}
                     />
-                    {/* Triángulo inferior */}
                     <div
                       className="absolute inset-0 bg-white"
                       style={{
@@ -354,11 +388,9 @@ export function SobreAnimado({
                     />
                   </div>
 
-                  {/* Solapa superior triangular que se abre hacia arriba */}
+                  {/* Solapa superior triangular */}
                   <motion.div
-                    animate={{
-                      rotateX: isFlapOpen ? 180 : 0,
-                    }}
+                    animate={{ rotateX: isFlapOpen ? 180 : 0 }}
                     transition={{ duration: 0.55, ease: [0.4, 0, 0.2, 1] }}
                     style={{
                       transformOrigin: 'top center',
@@ -376,35 +408,48 @@ export function SobreAnimado({
                     />
                   </motion.div>
 
-                  {/* Sello rosado de patita 🐾 */}
-                  <motion.div
-                    animate={{
-                      scale: isFlapOpen ? 0 : [1, 1.06, 1],
-                      opacity: isFlapOpen ? 0 : 1,
-                    }}
-                    transition={
-                      isFlapOpen
-                        ? { duration: 0.2 }
-                        : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
-                    }
-                    className="absolute left-1/2 top-[53%] z-30 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[3px] border-white bg-gradient-to-br from-pink-400 to-rose-400 shadow-[0_6px_18px_rgba(236,72,153,0.45)] sm:h-16 sm:w-16"
-                  >
-                    <span className="text-2xl sm:text-3xl leading-none select-none">🐾</span>
-                  </motion.div>
+                  {/* Wrapper fijo para centrar perfectamente el sello rosado de patita */}
+                  <div className="pointer-events-none absolute left-1/2 top-[56%] z-30 -translate-x-1/2 -translate-y-1/2">
+                    <motion.div
+                      animate={{
+                        scale: isFlapOpen ? 0 : [1, 1.07, 1],
+                        opacity: isFlapOpen ? 0 : 1,
+                      }}
+                      transition={
+                        isFlapOpen
+                          ? { duration: 0.2 }
+                          : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
+                      }
+                      className="flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-white bg-gradient-to-br from-pink-400 to-rose-400 shadow-[0_6px_18px_rgba(236,72,153,0.45)] sm:h-16 sm:w-16"
+                    >
+                      <span className="select-none text-2xl leading-none sm:text-3xl">🐾</span>
+                    </motion.div>
+                  </div>
                 </motion.button>
               </div>
             )}
 
-            {/* ==================== ETAPA: CONFIRMAR SÍ / NO ==================== */}
+            {/* ==================== CONFIRMAR SÍ / NO ==================== */}
             {stage === 'confirm' && selectedPlan && (
               <motion.div
                 initial={{ opacity: 0, scale: 0.9, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 className="w-full max-w-sm overflow-hidden rounded-3xl border border-pink-100 bg-white p-6 text-center shadow-2xl"
               >
-                <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-pink-50 text-4xl shadow-inner">
-                  {selectedPlan.emoji || '🎀'}
-                </div>
+                {selectedPlan.imagen_url ? (
+                  <div className="mx-auto mb-3 h-36 w-full overflow-hidden rounded-2xl bg-pink-50">
+                    <img
+                      src={selectedPlan.imagen_url}
+                      alt={selectedPlan.titulo}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ) : (
+                  <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-pink-50 text-4xl shadow-inner">
+                    {selectedPlan.emoji || '🎀'}
+                  </div>
+                )}
+
                 <h3 className="text-lg font-bold text-marie-ink">{selectedPlan.titulo}</h3>
                 {selectedPlan.descripcion && (
                   <p className="mt-1.5 text-xs text-marie-muted">{selectedPlan.descripcion}</p>
@@ -415,11 +460,7 @@ export function SobreAnimado({
                 </p>
 
                 <div className="mt-4 flex gap-3">
-                  <button
-                    type="button"
-                    onClick={handleSayNo}
-                    className="btn-secondary flex-1"
-                  >
+                  <button type="button" onClick={handleSayNo} className="btn-secondary flex-1">
                     No 😢
                   </button>
                   <button
@@ -441,7 +482,7 @@ export function SobreAnimado({
               </motion.div>
             )}
 
-            {/* ==================== ETAPA: ELEGIR DÍA DEL MES ==================== */}
+            {/* ==================== ELEGIR DÍA DEL MES ==================== */}
             {stage === 'pickDay' && selectedPlan && (
               <motion.div
                 initial={{ opacity: 0, scale: 0.92, y: 18 }}
@@ -517,7 +558,7 @@ export function SobreAnimado({
               </motion.div>
             )}
 
-            {/* ==================== ETAPA: GUARDADO ==================== */}
+            {/* ==================== GUARDADO ==================== */}
             {stage === 'saved' && selectedPlan && selectedDay && (
               <motion.div
                 initial={{ opacity: 0, scale: 0.88 }}
@@ -547,7 +588,7 @@ export function SobreAnimado({
               </motion.div>
             )}
 
-            {/* ==================== ETAPA: DIJO QUE NO ==================== */}
+            {/* ==================== DIJO QUE NO ==================== */}
             {stage === 'rejected' && (
               <motion.div
                 initial={{ opacity: 0, scale: 0.85 }}

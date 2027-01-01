@@ -6,6 +6,7 @@ export interface Plan {
   titulo: string
   descripcion: string
   emoji: string
+  imagen_url?: string | null
   activo: boolean
   created_at: string
 }
