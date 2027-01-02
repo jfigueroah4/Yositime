@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Calendar, ImagePlus, Trash2, X } from 'lucide-react'
+import { Calendar, Camera, Heart, ImagePlus, Trash2, X } from 'lucide-react'
 import { extractYearMonthFromDate, formatFechaCorta, getMonthName } from '@/lib/dates'
 import type { Foto } from '@/lib/types'
 
@@ -96,8 +96,9 @@ export function GaleriaClient() {
       {/* Subida de fotos */}
       <section className="card-domun relative overflow-hidden p-5">
         <div className="absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-pink-400 via-rose-300 to-pink-400" />
-        <h1 className="text-lg font-bold text-marie-ink sm:text-xl">
-          Nuestra Galería 📸
+        <h1 className="flex items-center gap-2 text-lg font-bold text-marie-ink sm:text-xl">
+          <span>Nuestra Galería</span>
+          <Camera className="h-5 w-5 text-pink-500" />
         </h1>
         <p className="mt-0.5 text-xs text-marie-muted">
           Guarda nuestras fotos favoritas por mes, con una frase y su fecha.
@@ -107,7 +108,7 @@ export function GaleriaClient() {
           <div className="sm:col-span-2">
             <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-pink-300 bg-pink-50/50 px-4 py-4 text-xs font-semibold text-pink-600 transition-colors hover:bg-pink-50">
               <ImagePlus className="h-4 w-4" />
-              <span>{file ? file.name : 'Seleccionar foto (JPG, PNG, WebP)'}</span>
+              <span>{file ? file.name : 'Seleccionar foto'}</span>
               <input
                 type="file"
                 accept="image/*"
@@ -150,7 +151,8 @@ export function GaleriaClient() {
               disabled={uploading || !file}
               className="btn-primary w-full sm:w-auto"
             >
-              <span>{uploading ? 'Subiendo foto...' : 'Subir a la galería 💕'}</span>
+              <Heart className="h-3.5 w-3.5 fill-white" />
+              <span>{uploading ? 'Subiendo foto...' : 'Subir a la galería'}</span>
             </button>
           </div>
         </form>
@@ -167,7 +169,9 @@ export function GaleriaClient() {
         <p className="py-10 text-center text-xs text-pink-400">Cargando recuerdos...</p>
       ) : grouped.length === 0 ? (
         <div className="card-domun flex flex-col items-center gap-2 p-10 text-center">
-          <span className="text-4xl">📷</span>
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-pink-50 text-pink-400">
+            <Camera className="h-7 w-7" />
+          </span>
           <p className="text-sm font-semibold text-marie-ink">
             Aún no hay fotos en la galería
           </p>
@@ -264,7 +268,7 @@ export function GaleriaClient() {
               <div className="flex items-center justify-between gap-3 p-4">
                 <div>
                   <p className="text-sm font-semibold text-marie-ink">
-                    {lightbox.frase || 'Nuestro recuerdo 💕'}
+                    {lightbox.frase || 'Nuestro recuerdo'}
                   </p>
                   <p className="text-xs text-marie-muted">
                     {formatFechaCorta(lightbox.fecha)}

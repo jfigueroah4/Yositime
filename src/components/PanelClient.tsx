@@ -1,10 +1,11 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Check, Mail, Pencil, Plus, Power, Sparkles, X } from 'lucide-react'
+import { Check, Mail, Pencil, Plus, Power, SlidersHorizontal, Sparkles, X } from 'lucide-react'
 import { EMOJIS_SUGERIDOS } from '@/lib/constants'
 import { formatFechaCorta } from '@/lib/dates'
 import type { EstadoInvitacion, Invitacion, Plan } from '@/lib/types'
+import { PlanIcon } from './PlanIcon'
 
 export function PanelClient() {
   const [tab, setTab] = useState<'planes' | 'invitaciones'>('planes')
@@ -138,8 +139,9 @@ export function PanelClient() {
         <div className="absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-pink-400 via-rose-300 to-pink-400" />
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-lg font-bold text-marie-ink sm:text-xl">
-              Panel de Control 🎀
+            <h1 className="flex items-center gap-2 text-lg font-bold text-marie-ink sm:text-xl">
+              <SlidersHorizontal className="h-5 w-5 text-pink-500" />
+              <span>Panel de Control</span>
             </h1>
             <p className="text-xs text-marie-muted">
               Administra los planes del sobre y responde invitaciones sin login.
@@ -294,8 +296,8 @@ export function PanelClient() {
                   }`}
                 >
                   <div className="flex items-start gap-3 min-w-0">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pink-50 text-2xl">
-                      {plan.emoji || '🎀'}
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pink-50 text-pink-500">
+                      <PlanIcon titulo={plan.titulo} emoji={plan.emoji} className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-marie-ink">
@@ -392,8 +394,12 @@ export function PanelClient() {
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-base">
-                          {inv.plan?.emoji || (inv.creada_por === 'ella' ? '🐾' : '💌')}
+                        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-pink-50 text-pink-500">
+                          <PlanIcon
+                            titulo={inv.titulo}
+                            emoji={inv.plan?.emoji}
+                            className="h-3.5 w-3.5"
+                          />
                         </span>
                         <h3 className="text-sm font-bold text-marie-ink">{inv.titulo}</h3>
                         <span

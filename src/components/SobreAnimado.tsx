@@ -4,11 +4,22 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CalendarCheck, Check, Heart, Sparkles, X } from 'lucide-react'
+import {
+  CalendarCheck,
+  Check,
+  Frown,
+  Heart,
+  Home,
+  MapPin,
+  PawPrint,
+  Sparkles,
+  X,
+} from 'lucide-react'
 import { GIFS } from '@/lib/constants'
 import { getDayOfWeekLabel, getDaysInMonth, getMonthName, toISODate } from '@/lib/dates'
 import type { Invitacion, Plan } from '@/lib/types'
 import { InvitarModal } from './InvitarModal'
+import { PlanIcon } from './PlanIcon'
 
 type Stage = 'closed' | 'opening' | 'cards' | 'confirm' | 'where' | 'pickDay' | 'saved' | 'rejected'
 
@@ -260,9 +271,10 @@ export function SobreAnimado({
                         opacity: { duration: 0.25 },
                         y: { duration: 2.2, repeat: Infinity, ease: 'easeInOut' },
                       }}
-                      className="mb-5 text-lg font-bold tracking-wide text-white drop-shadow"
+                      className="mb-5 inline-flex items-center gap-1.5 text-lg font-bold tracking-wide text-white drop-shadow"
                     >
-                      Tócame yosi ✨
+                      <span>Tócame yosi</span>
+                      <Sparkles className="h-4 w-4 text-pink-200" />
                     </motion.p>
                   )}
 
@@ -271,13 +283,18 @@ export function SobreAnimado({
                       key="elige"
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="mb-3 text-center text-lg font-bold tracking-wide text-white drop-shadow sm:mb-5 sm:text-2xl"
+                      className="mb-3 inline-flex items-center justify-center gap-2 text-center text-lg font-bold tracking-wide text-white drop-shadow sm:mb-5 sm:text-2xl"
                     >
-                      {loadingPlans
-                        ? 'Buscando sorpresitas...'
-                        : plans.length > 0
-                          ? 'Elige uno pues 🎀'
-                          : 'Aún no hay planes activos'}
+                      {loadingPlans ? (
+                        'Buscando sorpresitas...'
+                      ) : plans.length > 0 ? (
+                        <>
+                          <span>Elige uno pues</span>
+                          <Heart className="h-4 w-4 fill-pink-300 text-pink-200 sm:h-5 sm:w-5" />
+                        </>
+                      ) : (
+                        'Aún no hay planes activos'
+                      )}
                     </motion.p>
                   )}
                 </AnimatePresence>
@@ -292,7 +309,7 @@ export function SobreAnimado({
                         className="mx-auto max-w-sm rounded-3xl border border-pink-100 bg-white p-6 text-center shadow-2xl"
                       >
                         <p className="text-sm font-semibold text-marie-ink">
-                          Agrega planes en el Panel para llenar el sobre 💌
+                          Agrega planes en el Panel para llenar el sobre
                         </p>
                         <button
                           type="button"
@@ -337,8 +354,12 @@ export function SobreAnimado({
                                     className="h-full w-full object-cover"
                                   />
                                 ) : (
-                                  <span className="select-none text-3xl drop-shadow-sm sm:text-6xl">
-                                    {plan.emoji || '🎀'}
+                                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/80 text-pink-500 shadow-sm sm:h-20 sm:w-20">
+                                    <PlanIcon
+                                      titulo={plan.titulo}
+                                      emoji={plan.emoji}
+                                      className="h-6 w-6 sm:h-10 sm:w-10"
+                                    />
                                   </span>
                                 )}
                               </div>
@@ -374,9 +395,10 @@ export function SobreAnimado({
                         onClose()
                         setCustomInviteOpen(true)
                       }}
-                      className="inline-flex items-center justify-center rounded-full border border-pink-200/60 bg-white/95 px-5 py-2 text-xs font-semibold text-pink-600 shadow-lg transition-all hover:bg-pink-50 active:scale-95 sm:py-2.5 sm:text-sm"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full border border-pink-200/60 bg-white/95 px-5 py-2 text-xs font-semibold text-pink-600 shadow-lg transition-all hover:bg-pink-50 active:scale-95 sm:py-2.5 sm:text-sm"
                     >
-                      ¿O se te ocurre algo más? jeje 🐾
+                      <span>¿O se te ocurre algo más? jeje</span>
+                      <PawPrint className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 )}
@@ -473,9 +495,9 @@ export function SobreAnimado({
                           ? { duration: 0.2 }
                           : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
                       }
-                      className="flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-white bg-gradient-to-br from-pink-400 to-rose-400 shadow-[0_6px_18px_rgba(236,72,153,0.45)] sm:h-16 sm:w-16"
+                      className="flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-white bg-gradient-to-br from-pink-400 to-rose-400 text-white shadow-[0_6px_18px_rgba(236,72,153,0.45)] sm:h-16 sm:w-16"
                     >
-                      <span className="select-none text-2xl leading-none sm:text-3xl">🐾</span>
+                      <PawPrint className="h-7 w-7 sm:h-8 sm:w-8" />
                     </motion.div>
                   </div>
                 </motion.button>
@@ -499,8 +521,12 @@ export function SobreAnimado({
                     />
                   </div>
                 ) : (
-                  <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-pink-50 text-4xl shadow-inner">
-                    {selectedPlan.emoji || '🎀'}
+                  <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-pink-50 text-pink-500 shadow-inner">
+                    <PlanIcon
+                      titulo={selectedPlan.titulo}
+                      emoji={selectedPlan.emoji}
+                      className="h-8 w-8"
+                    />
                   </div>
                 )}
 
@@ -515,14 +541,16 @@ export function SobreAnimado({
 
                 <div className="mt-4 flex gap-3">
                   <button type="button" onClick={handleSayNo} className="btn-secondary flex-1">
-                    No ush 😢
+                    <Frown className="h-4 w-4 text-pink-400" />
+                    <span>No ush</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setStage('where')}
                     className="btn-primary flex-1"
                   >
-                    Sí 💕
+                    <Heart className="h-4 w-4 fill-white" />
+                    <span>Sí</span>
                   </button>
                 </div>
 
@@ -543,8 +571,8 @@ export function SobreAnimado({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 className="w-full max-w-sm rounded-3xl border border-pink-100 bg-white p-6 text-center shadow-2xl"
               >
-                <span className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-pink-50 text-2xl">
-                  📍
+                <span className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-pink-50 text-pink-500">
+                  <MapPin className="h-6 w-6" />
                 </span>
                 <h3 className="text-lg font-bold text-marie-ink">¿En dónde pues?</h3>
                 <p className="mt-1 text-xs text-marie-muted">
@@ -558,25 +586,27 @@ export function SobreAnimado({
                       setLugar('Your house 🏠')
                       setStage('pickDay')
                     }}
-                    className={`rounded-2xl border px-4 py-3 text-sm font-bold transition-all active:scale-95 ${
+                    className={`inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold transition-all active:scale-95 ${
                       lugar === 'Your house 🏠'
                         ? 'border-pink-400 bg-pink-50 text-pink-600'
                         : 'border-pink-100 bg-pink-50/40 text-marie-ink hover:border-pink-300 hover:bg-pink-50'
                     }`}
                   >
-                    Your house 🏠
+                    <Home className="h-4 w-4 text-pink-500" />
+                    <span>Your house</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setLugar('Otro lado ✨')}
-                    className={`rounded-2xl border px-4 py-3 text-sm font-bold transition-all active:scale-95 ${
+                    className={`inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold transition-all active:scale-95 ${
                       lugar === 'Otro lado ✨'
                         ? 'border-pink-400 bg-pink-50 text-pink-600'
                         : 'border-pink-100 bg-pink-50/40 text-marie-ink hover:border-pink-300 hover:bg-pink-50'
                     }`}
                   >
-                    Otro lado ✨
+                    <Sparkles className="h-4 w-4 text-pink-500" />
+                    <span>Otro lado</span>
                   </button>
                 </div>
 
@@ -594,7 +624,8 @@ export function SobreAnimado({
                       onClick={() => setStage('pickDay')}
                       className="btn-primary w-full"
                     >
-                      Seguir para elegir el día 💕
+                      <Heart className="h-3.5 w-3.5 fill-white" />
+                      <span>Seguir para elegir el día</span>
                     </button>
                   </div>
                 )}
@@ -617,8 +648,12 @@ export function SobreAnimado({
                 className="w-full max-w-md rounded-3xl border border-pink-100 bg-white p-5 shadow-2xl"
               >
                 <div className="mb-3 flex items-center gap-2.5">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-pink-50 text-xl">
-                    {selectedPlan.emoji || '🎀'}
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-pink-50 text-pink-500">
+                    <PlanIcon
+                      titulo={selectedPlan.titulo}
+                      emoji={selectedPlan.emoji}
+                      className="h-5 w-5"
+                    />
                   </span>
                   <div className="min-w-0">
                     <h3 className="truncate text-sm font-bold text-marie-ink">
@@ -695,18 +730,21 @@ export function SobreAnimado({
                 <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-pink-50 text-pink-500">
                   <CalendarCheck className="h-8 w-8" />
                 </div>
-                <h3 className="text-lg font-bold text-marie-ink">¡Qué emoción, ya quedó! 💕</h3>
+                <h3 className="text-lg font-bold text-marie-ink">¡Qué emoción, ya quedó!</h3>
                 <p className="mt-1.5 text-sm text-marie-muted">
-                  <span className="font-semibold text-marie-ink">
-                    {selectedPlan.emoji} {selectedPlan.titulo}
-                  </span>
+                  <span className="font-semibold text-marie-ink">{selectedPlan.titulo}</span>
                   <br />
                   el {selectedDay} de {monthName.toLowerCase()} de {year}
                   {lugar ? (
                     <>
                       <br />
-                      <span className="text-xs font-semibold text-pink-500">
-                        📍 {lugar === 'Otro lado ✨' && otroLugar.trim() ? otroLugar.trim() : lugar}
+                      <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-pink-500">
+                        <MapPin className="h-3.5 w-3.5" />
+                        <span>
+                          {lugar === 'Otro lado ✨' && otroLugar.trim()
+                            ? otroLugar.trim()
+                            : lugar.replace(/[^\w\sáéíóúÁÉÍÓÚñÑ]/g, '').trim()}
+                        </span>
                       </span>
                     </>
                   ) : null}
@@ -745,8 +783,9 @@ export function SobreAnimado({
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.35 }}
                     >
-                      <h3 className="mt-4 text-base font-bold text-marie-ink">
-                        Veee qué mala onda ush 🥺
+                      <h3 className="mt-4 inline-flex items-center gap-1.5 text-base font-bold text-marie-ink">
+                        <span>Veee qué mala onda ush</span>
+                        <Frown className="h-4 w-4 text-pink-500" />
                       </h3>
                       <p className="mt-1 text-xs text-marie-muted">
                         {saving

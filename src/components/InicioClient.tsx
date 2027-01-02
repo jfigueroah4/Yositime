@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowDown, CalendarHeart, Mail } from 'lucide-react'
+import { ArrowDown, CalendarHeart, Heart, Mail } from 'lucide-react'
 import { GIFS } from '@/lib/constants'
 import { getMonthsOfYear } from '@/lib/dates'
 import type { MesResumen } from '@/lib/types'
@@ -57,8 +57,9 @@ export function InicioClient({ initialYear = 2027 }: { initialYear?: number }) {
             transition={{ duration: 0.35 }}
             className="flex min-h-[72vh] flex-col items-center justify-center px-2 py-6 text-center"
           >
-            <p className="text-xl font-semibold tracking-tight text-marie-ink sm:text-2xl">
-              Holaaaa Yosii 🎀
+            <p className="inline-flex items-center gap-2 text-xl font-semibold tracking-tight text-marie-ink sm:text-2xl">
+              <span>Holaaaa Yosii</span>
+              <Heart className="h-5 w-5 fill-pink-400 text-pink-500" />
             </p>
 
             <h1 className="mt-2 bg-gradient-to-r from-pink-600 via-rose-500 to-fuchsia-500 bg-clip-text font-display text-5xl leading-[1.15] text-transparent drop-shadow-sm sm:text-7xl">
@@ -108,8 +109,9 @@ export function InicioClient({ initialYear = 2027 }: { initialYear?: number }) {
                   >
                     ← Inicio · Holaaaa Yosii
                   </button>
-                  <h1 className="text-xl font-bold text-marie-ink sm:text-2xl">
-                    Toca un mes y abre tu sobre 💌
+                  <h1 className="flex items-center gap-2 text-xl font-bold text-marie-ink sm:text-2xl">
+                    <span>Toca un mes y abre tu sobre</span>
+                    <Mail className="h-5 w-5 text-pink-500" />
                   </h1>
                   <p className="mt-1 text-xs text-marie-muted sm:text-sm">
                     {loading

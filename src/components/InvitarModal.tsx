@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Calendar, Heart, X } from 'lucide-react'
+import { Calendar, Heart, MailCheck, PawPrint, X } from 'lucide-react'
 import type { CreadorInvitacion, Invitacion } from '@/lib/types'
 
 interface InvitarModalProps {
@@ -107,12 +107,12 @@ export function InvitarModal({
           >
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-pink-50 text-xl">
-                  🐾
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-pink-50 text-pink-500">
+                  <PawPrint className="h-5 w-5" />
                 </span>
                 <div>
                   <h2 className="text-base font-bold text-marie-ink">
-                    {invitacionEditar ? 'Editar plan' : 'Invitar 🐾'}
+                    {invitacionEditar ? 'Editar plan' : 'Invitar'}
                   </h2>
                   <p className="text-xs text-marie-muted">
                     {invitacionEditar
@@ -133,8 +133,8 @@ export function InvitarModal({
 
             {success ? (
               <div className="flex flex-col items-center gap-2 py-8 text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-pink-50 text-2xl">
-                  💌
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-pink-50 text-pink-500">
+                  <MailCheck className="h-7 w-7" />
                 </span>
                 <p className="text-sm font-semibold text-marie-ink">
                   {invitacionEditar ? '¡Cambios guardados!' : '¡Invitación enviada!'}

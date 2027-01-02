@@ -25,6 +25,7 @@ import {
 } from '@/lib/dates'
 import type { Invitacion } from '@/lib/types'
 import { InvitarModal } from './InvitarModal'
+import { PlanIcon } from './PlanIcon'
 import { SobreAnimado } from './SobreAnimado'
 
 export function MesClient({ year, month }: { year: number; month: number }) {
@@ -209,8 +210,6 @@ export function MesClient({ year, month }: { year: number; month: number }) {
             )
           }
 
-          const emoji = primaryPlan.plan?.emoji || (primaryPlan.creada_por === 'ella' ? '🐾' : '🎀')
-
           return (
             <motion.div
               key={day}
@@ -237,7 +236,13 @@ export function MesClient({ year, month }: { year: number; month: number }) {
                       {day}{' '}
                       <span className="text-[10px] font-medium text-marie-muted">{dow}</span>
                     </span>
-                    <span className="text-lg leading-none">{emoji}</span>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-pink-50 text-pink-500">
+                      <PlanIcon
+                        titulo={primaryPlan.titulo}
+                        emoji={primaryPlan.plan?.emoji}
+                        className="h-4 w-4"
+                      />
+                    </span>
                   </div>
 
                   <p className="mt-1.5 line-clamp-2 text-xs font-bold leading-snug text-marie-ink">
@@ -338,9 +343,12 @@ export function MesClient({ year, month }: { year: number; month: number }) {
             >
               <div className="mb-3 flex items-start justify-between gap-2">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-pink-50 text-2xl">
-                    {verInvitacion.plan?.emoji ||
-                      (verInvitacion.creada_por === 'ella' ? '🐾' : '🎀')}
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-pink-50 text-pink-500">
+                    <PlanIcon
+                      titulo={verInvitacion.titulo}
+                      emoji={verInvitacion.plan?.emoji}
+                      className="h-6 w-6"
+                    />
                   </span>
                   <div>
                     <h2 className="text-base font-bold text-marie-ink">
