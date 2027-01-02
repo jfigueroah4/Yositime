@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowDown, CalendarHeart, Heart, Mail } from 'lucide-react'
 import { GIFS } from '@/lib/constants'
@@ -10,6 +11,7 @@ import type { MesResumen } from '@/lib/types'
 import { SobreAnimado } from './SobreAnimado'
 
 export function InicioClient({ initialYear = 2027 }: { initialYear?: number }) {
+  const router = useRouter()
   const year = 2027
   const [meses, setMeses] = useState<MesResumen[]>(() =>
     getMonthsOfYear(initialYear).map((m) => ({ ...m, cantidadPlanes: 0 }))
@@ -151,7 +153,13 @@ export function InicioClient({ initialYear = 2027 }: { initialYear?: number }) {
 
                     <button
                       type="button"
-                      onClick={() => setActiveMonth({ year: mes.year, month: mes.month })}
+                      onClick={() => {
+                        if (hasPlanes) {
+                          router.push(`/mes/${mes.year}/${mes.month}`)
+                        } else {
+                          setActiveMonth({ year: mes.year, month: mes.month })
+                        }
+                      }}
                       className="flex flex-1 flex-col items-start p-4 text-left transition-colors hover:bg-pink-50/40 active:scale-[0.98]"
                     >
                       <div className="flex w-full items-center justify-between">
@@ -188,7 +196,11 @@ export function InicioClient({ initialYear = 2027 }: { initialYear?: number }) {
                         href={`/mes/${mes.year}/${mes.month}`}
                         className="block text-center text-[11px] font-semibold text-marie-muted transition-colors hover:text-pink-500"
                       >
-                        Ver días →
+                        {hasPlanes
+                          ? mes.cantidadPlanes === 1
+                            ? 'Ver plan →'
+                            : 'Ver planes →'
+                          : 'Ver días →'}
                       </Link>
                     </div>
                   </motion.div>
