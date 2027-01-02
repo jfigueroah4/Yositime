@@ -322,6 +322,7 @@ export function MesClient({ year, month }: { year: number; month: number }) {
         invitacionEditar={invitarEditar}
         creadaPor="ella"
         onSaved={() => loadMonth()}
+        onDeleted={() => loadMonth()}
       />
 
       {/* Modal Ver detalle del día */}

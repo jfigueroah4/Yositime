@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Calendar, Heart, MailCheck, PawPrint, X } from 'lucide-react'
+import { Calendar, Heart, MailCheck, PawPrint, Trash2, X } from 'lucide-react'
 import type { CreadorInvitacion, Invitacion } from '@/lib/types'
 
 interface InvitarModalProps {
@@ -12,6 +13,7 @@ interface InvitarModalProps {
   creadaPor?: CreadorInvitacion
   invitacionEditar?: Invitacion | null
   onSaved?: (invitacion: Invitacion) => void
+  onDeleted?: (id: string) => void
 }
 
 export function InvitarModal({
@@ -21,18 +23,27 @@ export function InvitarModal({
   creadaPor = 'ella',
   invitacionEditar = null,
   onSaved,
+  onDeleted,
 }: InvitarModalProps) {
+  const [mounted, setMounted] = useState(false)
   const [titulo, setTitulo] = useState('')
   const [mensaje, setMensaje] = useState('')
   const [fecha, setFecha] = useState('')
   const [saving, setSaving] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState(false)
+  const [success, setSuccess] = useState<'saved' | 'deleted' | null>(null)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   useEffect(() => {
     if (!open) return
     setError(null)
-    setSuccess(false)
+    setSuccess(null)
+    setConfirmDelete(false)
     if (invitacionEditar) {
       setTitulo(invitacionEditar.titulo)
       setMensaje(invitacionEditar.mensaje || '')
@@ -75,7 +86,7 @@ export function InvitarModal({
         return
       }
 
-      setSuccess(true)
+      setSuccess('saved')
       onSaved?.(data.invitacion)
       setTimeout(() => {
         onClose()
@@ -87,14 +98,41 @@ export function InvitarModal({
     }
   }
 
-  return (
+  const handleDelete = async () => {
+    if (!invitacionEditar) return
+    setDeleting(true)
+    setError(null)
+    try {
+      const res = await fetch(`/api/invitaciones/${invitacionEditar.id}`, {
+        method: 'DELETE',
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setError(data.error || 'No se pudo cancelar este plan.')
+        return
+      }
+      setSuccess('deleted')
+      onDeleted?.(invitacionEditar.id)
+      setTimeout(() => {
+        onClose()
+      }, 600)
+    } catch {
+      setError('Ocurrió un error de conexión. Intenta otra vez.')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  if (!mounted) return null
+
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[100] flex items-end justify-center bg-[#3F2D36]/50 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+          className="fixed inset-0 !m-0 z-[180] flex items-end justify-center bg-[#3F2D36]/55 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={onClose}
         >
           <motion.div
@@ -134,16 +172,67 @@ export function InvitarModal({
             {success ? (
               <div className="flex flex-col items-center gap-2 py-8 text-center">
                 <span className="flex h-14 w-14 items-center justify-center rounded-full bg-pink-50 text-pink-500">
-                  <MailCheck className="h-7 w-7" />
+                  {success === 'deleted' ? (
+                    <Trash2 className="h-7 w-7" />
+                  ) : (
+                    <MailCheck className="h-7 w-7" />
+                  )}
                 </span>
                 <p className="text-sm font-semibold text-marie-ink">
-                  {invitacionEditar ? '¡Cambios guardados!' : '¡Invitación enviada!'}
+                  {success === 'deleted'
+                    ? 'Plan cancelado'
+                    : invitacionEditar
+                      ? '¡Cambios guardados!'
+                      : '¡Invitación enviada!'}
                 </p>
                 <p className="text-xs text-marie-muted">
-                  {invitacionEditar
-                    ? 'Nuestro día quedó actualizado.'
-                    : 'Ya puedo verla en el panel para aceptarla.'}
+                  {success === 'deleted'
+                    ? 'Ese día quedó libre otra vez.'
+                    : invitacionEditar
+                      ? 'Nuestro día quedó actualizado.'
+                      : 'Ya puedo verla en el panel para aceptarla.'}
                 </p>
+              </div>
+            ) : confirmDelete ? (
+              <div className="space-y-4 py-3 text-center">
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 text-rose-500">
+                  <Trash2 className="h-6 w-6" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-bold text-marie-ink">
+                    ¿Cancelar este plan?
+                  </h3>
+                  <p className="mt-1 text-xs text-marie-muted">
+                    Se quitará <span className="font-semibold text-marie-ink">{titulo}</span> de
+                    este día.
+                  </p>
+                </div>
+
+                {error && (
+                  <p className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600">
+                    {error}
+                  </p>
+                )}
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(false)}
+                    className="btn-secondary flex-1"
+                    disabled={deleting}
+                  >
+                    No, volver
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDelete}
+                    disabled={deleting}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-rose-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-rose-600 active:scale-95 disabled:opacity-50"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    <span>{deleting ? 'Cancelando...' : 'Sí, cancelar'}</span>
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -200,7 +289,7 @@ export function InvitarModal({
                     className="btn-secondary flex-1"
                     disabled={saving}
                   >
-                    Cancelar
+                    Cerrar
                   </button>
                   <button type="submit" className="btn-primary flex-1" disabled={saving}>
                     <Heart className="h-3.5 w-3.5 fill-white" />
@@ -213,11 +302,24 @@ export function InvitarModal({
                     </span>
                   </button>
                 </div>
+
+                {invitacionEditar && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(true)}
+                    disabled={saving}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-rose-200 bg-rose-50/70 px-4 py-2 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-100 active:scale-95 disabled:opacity-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Cancelar este plan</span>
+                  </button>
+                )}
               </form>
             )}
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   )
 }
