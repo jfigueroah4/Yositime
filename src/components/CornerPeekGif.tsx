@@ -40,12 +40,12 @@ export function CornerPeekGif() {
     const initialTimer = setTimeout(() => {
       pickNext()
       setVisible(true)
-    }, 3800)
+    }, 1800)
 
     const interval = setInterval(() => {
       pickNext()
       setVisible(true)
-    }, 18000)
+    }, 8500)
 
     return () => {
       clearTimeout(initialTimer)
@@ -57,7 +57,7 @@ export function CornerPeekGif() {
     if (!visible) return
     const hideTimer = setTimeout(() => {
       setVisible(false)
-    }, 6200)
+    }, 5200)
     return () => clearTimeout(hideTimer)
   }, [visible])
 

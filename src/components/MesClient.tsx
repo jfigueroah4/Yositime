@@ -133,26 +133,34 @@ export function MesClient({ year, month }: { year: number; month: number }) {
           </Link>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <Link
-              href={`/mes/${prev.year}/${prev.month}`}
-              className="btn-secondary !h-9 !w-9 !p-0"
-              aria-label="Mes anterior"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Link>
+            {prev.year === 2027 ? (
+              <Link
+                href={`/mes/${prev.year}/${prev.month}`}
+                className="btn-secondary !h-9 !w-9 !p-0"
+                aria-label="Mes anterior"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Link>
+            ) : (
+              <span className="h-9 w-9" aria-hidden="true" />
+            )}
             <div className="min-w-[116px] text-center sm:min-w-[140px]">
               <h1 className="text-base font-bold leading-tight text-marie-ink sm:text-lg">
                 {monthName}
               </h1>
               <p className="text-[11px] font-medium text-pink-400">{year}</p>
             </div>
-            <Link
-              href={`/mes/${next.year}/${next.month}`}
-              className="btn-secondary !h-9 !w-9 !p-0"
-              aria-label="Mes siguiente"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Link>
+            {next.year === 2027 ? (
+              <Link
+                href={`/mes/${next.year}/${next.month}`}
+                className="btn-secondary !h-9 !w-9 !p-0"
+                aria-label="Mes siguiente"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Link>
+            ) : (
+              <span className="h-9 w-9" aria-hidden="true" />
+            )}
           </div>
         </div>
       </section>

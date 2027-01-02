@@ -83,12 +83,15 @@ set public = false;
 -- =====================================================================
 insert into public.planes (titulo, descripcion, emoji, activo)
 select * from (values
-  ('Picnic rosado al atardecer', 'Manta blanca, fresas, limonada y nuestra playlist favorita.', '🧺', true),
-  ('Noche de pelis y palomitas', 'Pijamas, cobija suavecita y maratón de películas románticas.', '🎬', true),
-  ('Helado y paseo de la mano', 'Ir por nuestro sabor favorito y caminar viendo las luces.', '🍦', true),
+  ('Ver un anime o serie juntos', 'Ponernos cómodos por la tarde y maratonear los capítulos que más te gusten.', '📺', true),
+  ('Leer un manhwa juntos', 'Tarde tranqui leyendo nuestro manhwa favorito y comentando cada capítulo.', '📖', true),
+  ('Ver una película de tarde', 'Elegir una peli bonita, snacks ricos y verla abrazaditos.', '🎬', true),
+  ('Ir a comer pizza', 'Ir por una pizza deliciosa de las que más te gustan.', '🍕', true),
+  ('Ir por hamburguesas', 'Salir por unas hamburguesas riquísimas con papitas.', '🍔', true),
+  ('Helado y paseo en la tarde', 'Ir por nuestro sabor favorito y caminar platicando sin prisa.', '🍦', true),
   ('Tarde de café y postres', 'Elegir una cafetería bonita y compartir un pastelito.', '🍰', true),
-  ('Pintar juntos con música', 'Lienzos chiquitos, acuarelas y dibujar algo para el otro.', '🎨', true),
-  ('Cena casera especial', 'Cocinar juntos pasta o pizza en forma de corazón.', '🍝', true)
+  ('Pintar juntos con música', 'Lienzos chiquitos, acuarelas y dibujar algo lindo para el otro.', '🎨', true),
+  ('Picnic de tarde al solecito', 'Manta blanca, fresas, limonada y nuestra playlist favorita.', '🧺', true)
 ) as seed(titulo, descripcion, emoji, activo)
 where not exists (select 1 from public.planes limit 1);
 

@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowDown, CalendarHeart, ChevronLeft, ChevronRight, Mail } from 'lucide-react'
+import { ArrowDown, CalendarHeart, Mail } from 'lucide-react'
 import { GIFS } from '@/lib/constants'
 import { getMonthsOfYear } from '@/lib/dates'
 import type { MesResumen } from '@/lib/types'
 import { SobreAnimado } from './SobreAnimado'
 
-export function InicioClient({ initialYear }: { initialYear: number }) {
-  const [year, setYear] = useState(initialYear)
+export function InicioClient({ initialYear = 2027 }: { initialYear?: number }) {
+  const year = 2027
   const [meses, setMeses] = useState<MesResumen[]>(() =>
     getMonthsOfYear(initialYear).map((m) => ({ ...m, cantidadPlanes: 0 }))
   )
@@ -58,7 +58,7 @@ export function InicioClient({ initialYear }: { initialYear: number }) {
             className="flex min-h-[72vh] flex-col items-center justify-center px-2 py-6 text-center"
           >
             <p className="text-xl font-semibold tracking-tight text-marie-ink sm:text-2xl">
-              Holaaa osi 🎀
+              Holaaaa Yosii 🎀
             </p>
 
             <h1 className="mt-2 bg-gradient-to-r from-pink-600 via-rose-500 to-fuchsia-500 bg-clip-text font-display text-5xl leading-[1.15] text-transparent drop-shadow-sm sm:text-7xl">
@@ -106,7 +106,7 @@ export function InicioClient({ initialYear }: { initialYear: number }) {
                     onClick={() => setShowCalendar(false)}
                     className="mb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-pink-400 hover:text-pink-600"
                   >
-                    ← Inicio · Holaaa osi
+                    ← Inicio · Holaaaa Yosii
                   </button>
                   <h1 className="text-xl font-bold text-marie-ink sm:text-2xl">
                     Toca un mes y abre tu sobre 💌
@@ -118,26 +118,10 @@ export function InicioClient({ initialYear }: { initialYear: number }) {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 self-start sm:self-center">
-                  <button
-                    type="button"
-                    onClick={() => setYear((y) => y - 1)}
-                    className="btn-secondary !h-9 !w-9 !p-0"
-                    aria-label="Año anterior"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-                  <span className="min-w-[60px] text-center text-sm font-bold text-marie-ink">
-                    {year}
+                <div className="flex items-center self-start sm:self-center">
+                  <span className="rounded-full border border-pink-200 bg-pink-50 px-4 py-1.5 text-sm font-bold text-pink-600">
+                    2027
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setYear((y) => y + 1)}
-                    className="btn-secondary !h-9 !w-9 !p-0"
-                    aria-label="Año siguiente"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
                 </div>
               </div>
             </section>
